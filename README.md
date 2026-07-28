@@ -1,0 +1,1 @@
+# S-zle-me_lisans_takip
