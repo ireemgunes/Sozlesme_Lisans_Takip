@@ -10,11 +10,13 @@ const dashboardRoutes = require('./dashboardRoutes');
 const contractRoutes = require('./contractRoutes');
 const supplierRoutes = require('./supplierRoutes');
 const reportRoutes = require('./reportRoutes');
+const userRoutes = require('./userRoutes');
 
 router.use('/', authRoutes);
 router.use('/', isAuthenticated, dashboardRoutes);
 router.use('/kayitlar', isAuthenticated, contractRoutes);
 router.use('/tedarikciler', isAuthenticated, supplierRoutes);
 router.use('/raporlar', isAuthenticated, reportRoutes);
+router.use('/kullanicilar', isAuthenticated, userRoutes);
 
 module.exports = router;

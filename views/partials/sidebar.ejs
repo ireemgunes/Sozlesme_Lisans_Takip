@@ -21,6 +21,12 @@
             <span class="material-symbols-outlined" data-icon="assessment">assessment</span>
             <span class="font-body-base text-body-base">Raporlar</span>
         </a>
+        <% if (user && user.role === 'yonetici') { %>
+        <a class="flex items-center gap-3 px-3 py-3 rounded-lg <%= currentPage === 'kullanicilar' ? 'text-primary font-bold border-l-4 border-primary bg-surface-container transition-transform active:scale-95' : 'text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200' %>" href="/kullanicilar">
+            <span class="material-symbols-outlined" data-icon="group">group</span>
+            <span class="font-body-base text-body-base">Kullanıcılar</span>
+        </a>
+        <% } %>
     </nav>
     <div class="px-3 mt-auto pt-6 border-t border-outline-variant">
         <button onclick="openNewRecordModal()" class="w-full bg-primary-container text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 mb-4 hover:opacity-90 transition-opacity">

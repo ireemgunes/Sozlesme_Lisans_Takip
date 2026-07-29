@@ -1,9 +1,15 @@
 const isAuthenticated = (req, res, next) => {
-    // This will check JWT or session token when Supabase is integrated
     if (req.session && req.session.user) {
         return next();
     }
     return res.redirect('/giris');
 };
 
-module.exports = { isAuthenticated };
+const isAdmin = (req, res, next) => {
+    if (req.session && req.session.user && req.session.user.role === 'yonetici') {
+        return next();
+    }
+    return res.status(403).send('Bu sayfaya erişim yetkiniz yok.');
+};
+
+module.exports = { isAuthenticated, isAdmin };
