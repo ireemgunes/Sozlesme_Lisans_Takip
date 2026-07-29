@@ -1,0 +1,88 @@
+<!-- New Record Modal -->
+<div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-primary/20 flex items-center justify-center p-4" id="newRecordModal">
+    <div class="bg-surface-container-lowest w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300 max-h-[90vh] flex flex-col">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright shrink-0">
+            <div>
+                <h3 class="font-title-lg text-title-lg text-primary font-bold">Yeni Kontrat Kaydı</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Sistemdeki kalemleri yönetmek için detayları giriniz.</p>
+            </div>
+            <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors" onclick="closeNewRecordModal()">
+                <span class="material-symbols-outlined" data-icon="close">close</span>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+            <form class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4" id="newRecordForm" action="/kayitlar" method="POST">
+                <!-- Kayıt Adı -->
+                <div class="col-span-2 md:col-span-1">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="kayit_adi">Kayıt Adı</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="kayit_adi" name="kayit_adi" placeholder="Örn: Microsoft 365" required="" type="text"/>
+                </div>
+                <!-- Türü -->
+                <div class="col-span-2 md:col-span-1">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="turu">Türü</label>
+                    <select class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="turu" name="turu">
+                        <option value="Lisans">Lisans</option>
+                        <option value="Bakım">Bakım</option>
+                        <option value="SSL">SSL</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                <!-- Tedarikçi -->
+                <div class="col-span-2 md:col-span-1">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="tedarikci">Tedarikçi</label>
+                    <select class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="tedarikci" name="tedarikci">
+                        <option value="">Seçiniz...</option>
+                        <option value="1">Microsoft TR</option>
+                        <option value="2">Amazon Web Services</option>
+                        <option value="3">Google Cloud</option>
+                        <option value="4">Oracle Turkey</option>
+                    </select>
+                </div>
+                <!-- Ücret -->
+                <div class="col-span-2 md:col-span-1">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="ucret">Ücret (₺)</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="ucret" name="ucret" placeholder="0.00" type="number"/>
+                </div>
+                <!-- Başlangıç Tarihi -->
+                <div class="col-span-2 md:col-span-1">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="baslangic_tarihi">Başlangıç Tarihi</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="baslangic_tarihi" name="baslangic_tarihi" required="" type="date"/>
+                </div>
+                <!-- Bitiş Tarihi -->
+                <div class="col-span-2 md:col-span-1">
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="bitis_tarihi">Bitiş Tarihi</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="bitis_tarihi" name="bitis_tarihi" required="" type="date"/>
+                </div>
+            </form>
+        </div>
+        <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant shrink-0">
+            <button class="px-6 py-2.5 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors" onclick="closeNewRecordModal()">Vazgeç</button>
+            <button class="px-6 py-2.5 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all" onclick="document.getElementById('newRecordForm').submit()">Kaydet</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openNewRecordModal() {
+        const modal = document.getElementById('newRecordModal');
+        if(modal) {
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+    }
+
+    function closeNewRecordModal() {
+        const modal = document.getElementById('newRecordModal');
+        if(modal) {
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+    }
+    
+    // Close modal on outside click
+    document.addEventListener('click', function(e) {
+        if(e.target.id === 'newRecordModal') {
+            closeNewRecordModal();
+        }
+    });
+</script>

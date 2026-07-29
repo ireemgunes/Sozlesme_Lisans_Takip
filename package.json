@@ -1,0 +1,21 @@
+{
+  "name": "sozlesme-lisans-takip",
+  "version": "1.0.0",
+  "description": "Sözleşme ve Lisans Takip Sistemi - Dahili Yönetim Paneli",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "morgan": "^1.10.0",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

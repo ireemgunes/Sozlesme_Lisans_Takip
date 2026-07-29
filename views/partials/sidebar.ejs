@@ -1,0 +1,34 @@
+<aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 print:hidden">
+    <div class="px-6 mb-10">
+        <h1 class="font-headline-md text-headline-md text-primary font-bold">Kontrat Takip</h1>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Yönetim Paneli</p>
+    </div>
+    <nav class="flex-1 space-y-1 px-3">
+        <a class="flex items-center gap-3 px-3 py-3 rounded-lg <%= currentPage === 'dashboard' ? 'text-primary font-bold border-l-4 border-primary bg-surface-container transition-transform active:scale-95' : 'text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200' %>" href="/">
+            <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+            <span class="font-body-base text-body-base">Ana Pano</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-3 rounded-lg <%= currentPage === 'kayitlar' ? 'text-primary font-bold border-l-4 border-primary bg-surface-container transition-transform active:scale-95' : 'text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200' %>" href="/kayitlar">
+            <span class="material-symbols-outlined" data-icon="description">description</span>
+            <span class="font-body-base text-body-base">Kayıtlar</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-3 rounded-lg <%= currentPage === 'tedarikciler' ? 'text-primary font-bold border-l-4 border-primary bg-surface-container transition-transform active:scale-95' : 'text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200' %>" href="/tedarikciler">
+            <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+            <span class="font-body-base text-body-base">Tedarikçiler</span>
+        </a>
+        <a class="flex items-center gap-3 px-3 py-3 rounded-lg <%= currentPage === 'raporlar' ? 'text-primary font-bold border-l-4 border-primary bg-surface-container transition-transform active:scale-95' : 'text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200' %>" href="/raporlar">
+            <span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+            <span class="font-body-base text-body-base">Raporlar</span>
+        </a>
+    </nav>
+    <div class="px-3 mt-auto pt-6 border-t border-outline-variant">
+        <button onclick="openNewRecordModal()" class="w-full bg-primary-container text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 mb-4 hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined">add</span>
+            Yeni Kayıt
+        </button>
+        <a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200" href="/cikis">
+            <span class="material-symbols-outlined" data-icon="logout">logout</span>
+            <span class="font-body-base text-body-base">Çıkış</span>
+        </a>
+    </div>
+</aside>

@@ -1,0 +1,129 @@
+<%- include('partials/head', { title: 'Kontrat Takip - Ana Pano' }) %>
+    <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
+    
+    <!-- Main Content Area -->
+    <main class="flex-1 ml-64 min-h-screen relative">
+        <%- include('partials/topbar', { pageTitle: 'Sistem Yönetimi', user: user }) %>
+        
+        <!-- Canvas -->
+        <div class="pt-24 px-8 pb-12 max-w-container-max mx-auto">
+            <!-- Dashboard Intro -->
+            <div class="mb-10">
+                <h1 class="font-display-lg text-display-lg text-on-surface mb-2">Genel Durum Özeti</h1>
+                <p class="font-body-base text-body-base text-on-surface-variant max-w-2xl">Organizasyon genelindeki yazılım lisansları, sertifikalar ve bakım anlaşmalarının anlık takibi.</p>
+            </div>
+            
+            <!-- Stat Cards Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+                <!-- Stat Card 1: Neutral -->
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-secondary-container rounded-lg">
+                            <span class="material-symbols-outlined text-primary">analytics</span>
+                        </div>
+                        <span class="text-label-md font-label-md text-on-surface-variant">TOPLAM</span>
+                    </div>
+                    <div class="text-display-lg font-display-lg text-primary"><%= stats.toplam %></div>
+                    <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">Aktif Kayıtlı Varlık</p>
+                </div>
+                
+                <!-- Stat Card 2: Approaching -->
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-amber-500/30 hover:shadow-lg transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-amber-500"></div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-amber-100 rounded-lg">
+                            <span class="material-symbols-outlined text-amber-700">warning</span>
+                        </div>
+                        <span class="px-2 py-1 bg-amber-100 text-amber-800 text-[10px] font-bold rounded uppercase">30 Gün Kaldı</span>
+                    </div>
+                    <div class="text-display-lg font-display-lg text-amber-700"><%= stats.yaklasan %></div>
+                    <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">Yaklaşan Bitişler</p>
+                </div>
+                
+                <!-- Stat Card 3: Critical -->
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-error/30 hover:shadow-lg transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-error"></div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-error-container rounded-lg">
+                            <span class="material-symbols-outlined text-error">priority_high</span>
+                        </div>
+                        <span class="px-2 py-1 bg-error-container text-error text-[10px] font-bold rounded uppercase">Kritik</span>
+                    </div>
+                    <div class="text-display-lg font-display-lg text-error"><%= stats.kritik %></div>
+                    <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">Acil Aksiyon Bekleyen</p>
+                </div>
+                
+                <!-- Stat Card 4: Expired -->
+                <div class="bg-inverse-surface p-6 rounded-xl border border-outline hover:shadow-lg transition-shadow duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-surface-variant rounded-lg">
+                            <span class="material-symbols-outlined text-on-surface">cancel</span>
+                        </div>
+                        <span class="px-2 py-1 bg-black text-white text-[10px] font-bold rounded uppercase">Süresi Doldu</span>
+                    </div>
+                    <div class="text-display-lg font-display-lg text-white"><%= stats.suresiDolmus %></div>
+                    <p class="text-body-sm font-body-sm text-surface-variant mt-1">Yenilenmemiş Kayıtlar</p>
+                </div>
+            </div>
+            
+            <!-- Main Table Section -->
+            <section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+                <div class="px-6 py-5 border-b border-outline-variant flex justify-between items-center">
+                    <div>
+                        <h3 class="font-title-lg text-title-lg text-primary">Kayıtlar</h3>
+                        <p class="text-body-sm text-on-surface-variant">Yenileme tarihi yaklaşan ve kritik olan sözleşmeler</p>
+                    </div>
+                    <a href="/kayitlar" class="text-primary font-bold text-sm hover:underline">Tümünü Görüntüle</a>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-surface-container-low text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">
+                            <tr>
+                                <th class="px-6 py-4">Sözleşme / Lisans Adı</th>
+                                <th class="px-6 py-4">Tedarikçi</th>
+                                <th class="px-6 py-4">Bitiş Tarihi</th>
+                                <th class="px-6 py-4">Kalan Gün</th>
+                                <th class="px-6 py-4">Durum</th>
+                                <th class="px-6 py-4 text-right">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            <% contracts.forEach(function(contract) { %>
+                            <tr class="hover:bg-surface-container transition-colors group cursor-pointer" onclick="window.location.href='/kayitlar/<%= contract.id %>'">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded bg-surface-container-low flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-primary"><%= contract.ikon || 'description' %></span>
+                                        </div>
+                                        <div>
+                                            <div class="font-body-base text-body-base font-semibold"><%= contract.ad %></div>
+                                            <div class="text-[12px] text-on-surface-variant"><%= contract.kategori || contract.tur %></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-body-sm"><%= contract.tedarikci %></td>
+                                <td class="px-6 py-4 text-body-sm"><%= contract.bitisTarihi %></td>
+                                <td class="px-6 py-4 text-body-sm font-bold <%= contract.status.textClass %>"><%= contract.status.kalanGun %></td>
+                                <td class="px-6 py-4">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold <%= contract.status.bgClass %> <%= contract.status.textClass %> uppercase"><%= contract.status.label %></span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <a href="/kayitlar/<%= contract.id %>" class="material-symbols-outlined text-on-surface-variant hover:text-primary">chevron_right</a>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Micro-interaction Float -->
+        <div class="fixed bottom-8 right-8 z-50" id="quick-action">
+            <button onclick="openNewRecordModal()" class="w-14 h-14 bg-primary text-white rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group">
+                <span class="material-symbols-outlined group-hover:rotate-90 transition-transform">add</span>
+                <span class="absolute right-full mr-4 bg-inverse-surface text-white px-3 py-1.5 rounded text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Hızlı Ekle</span>
+            </button>
+        </div>
+    </main>
+<%- include('partials/footer') %>

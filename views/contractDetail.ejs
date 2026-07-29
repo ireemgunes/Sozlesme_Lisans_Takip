@@ -1,0 +1,194 @@
+<%- include('partials/head', { title: 'Kontrat Takip - Kayıt Detayı' }) %>
+<style>
+    .card-shadow { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); }
+</style>
+<body class="font-body-base text-on-surface">
+    <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
+    
+    <%- include('partials/topbar', { pageTitle: 'Kayıt Detayı', user: user }) %>
+    
+    <main class="ml-64 pt-16 min-h-screen print:ml-0 print:pt-0 print:min-h-0 print:bg-white">
+        <div class="p-margin-page max-w-container-max mx-auto space-y-8 print:p-0 print:max-w-none print:w-full print:block">
+            <!-- HEADER ACTIONS -->
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-label-md font-bold">KONTRAT ID: #<%= contract.id %></span>
+                    <span class="<%= contract.status.bgClass %> <%= contract.status.textClass %> px-3 py-1 rounded-full text-label-md font-bold uppercase"><%= contract.status.label %></span>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="/kayitlar" class="flex items-center px-4 py-2 border border-outline text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all font-semibold text-body-sm">
+                        <span class="material-symbols-outlined mr-2 text-[20px]">arrow_back</span>
+                        Geri Dön
+                    </a>
+                    <button class="flex items-center px-4 py-2 border border-outline text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all font-semibold text-body-sm" onclick="window.print()">
+                        <span class="material-symbols-outlined mr-2 text-[20px]">print</span>
+                        Yazdır
+                    </button>
+                    <button class="flex items-center px-6 py-2 bg-primary text-white hover:bg-primary-container rounded-lg transition-all font-semibold shadow-md text-body-sm print:hidden" onclick="openEditRecordModal()">
+                        <span class="material-symbols-outlined mr-2 text-[20px]">edit</span>
+                        Düzenle
+                    </button>
+                </div>
+            </div>
+            
+            <!-- TOP CARD: DETAILED INFORMATION -->
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 card-shadow print:border-none print:shadow-none print:p-0 print:mb-8">
+                <div class="flex items-center mb-8 border-b border-outline-variant pb-4 print:mb-4">
+                    <span class="material-symbols-outlined text-primary mr-3 text-[32px] print:text-black"><%= contract.ikon || 'info' %></span>
+                    <h3 class="font-headline-md text-headline-md print:text-black"><%= contract.ad %></h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-8 gap-x-12 print:grid-cols-3 print:gap-4">
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Tedarikçi Adı</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.tedarikci %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Sözleşme Türü</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.tur %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Referans No</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.referansNo %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Başlangıç Tarihi</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.baslangicTarihi %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Bitiş Tarihi</label>
+                        <p class="font-title-lg text-title-lg <%= contract.status.textClass %> print:text-black"><%= contract.bitisTarihi %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Toplam Tutar</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.ucret.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) %> ₺</p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Ödeme Periyodu</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.odemePeriodu %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Sorumlu Kişi</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.sorumlu %></p>
+                    </div>
+                    <div>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Departman</label>
+                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.departman %></p>
+                    </div>
+                    
+                    <div class="lg:col-span-3 print:col-span-3">
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Açıklama</label>
+                        <p class="text-body-base text-on-surface-variant leading-relaxed print:text-black">
+                            <%= contract.aciklama %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- BENTO GRID FOR TABLES -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 print:block print:space-y-8">
+                <!-- SECTION 1: YENİLEME GEÇMİŞİ -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden card-shadow print:border-gray-300 print:shadow-none print:break-inside-avoid">
+                    <div class="p-6 border-b border-outline-variant flex justify-between items-center print:border-gray-300 print:bg-white print:p-4">
+                        <div class="flex items-center">
+                            <span class="material-symbols-outlined text-primary mr-3 print:text-black">history</span>
+                            <h3 class="font-title-lg text-title-lg print:text-black">Yenileme Geçmişi</h3>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto print:overflow-visible">
+                        <table class="w-full text-left print:border-collapse">
+                            <thead class="bg-surface-container-low print:bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Eski Başlangıç</th>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Eski Bitiş</th>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Ücret</th>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Yenileme Tarihi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant print:divide-gray-300">
+                                <% yenilemeGecmisi.forEach(function(gecmis) { %>
+                                <tr class="hover:bg-surface-container-low transition-colors group">
+                                    <td class="px-6 py-4 text-body-sm font-medium print:text-black"><%= gecmis.eskiBaslangic %></td>
+                                    <td class="px-6 py-4 text-body-sm print:text-black"><%= gecmis.eskiBitis %></td>
+                                    <td class="px-6 py-4 text-body-sm print:text-black"><%= gecmis.ucret.toLocaleString('tr-TR') %> ₺</td>
+                                    <td class="px-6 py-4 text-body-sm text-on-surface-variant print:text-black"><%= gecmis.yenilemeTarihi %></td>
+                                </tr>
+                                <% }); %>
+                                <% if(yenilemeGecmisi.length === 0) { %>
+                                <tr><td colspan="4" class="px-6 py-4 text-center text-body-sm text-on-surface-variant print:text-black">Kayıt bulunamadı.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- SECTION 2: GÖNDERİLEN UYARILAR -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden card-shadow print:border-gray-300 print:shadow-none print:break-inside-avoid">
+                    <div class="p-6 border-b border-outline-variant flex justify-between items-center print:border-gray-300 print:bg-white print:p-4">
+                        <div class="flex items-center">
+                            <span class="material-symbols-outlined text-primary mr-3 print:text-black">notifications_active</span>
+                            <h3 class="font-title-lg text-title-lg print:text-black">Gönderilen Uyarılar</h3>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto print:overflow-visible">
+                        <table class="w-full text-left print:border-collapse">
+                            <thead class="bg-surface-container-low print:bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Tarih</th>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Alıcı</th>
+                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant print:divide-gray-300">
+                                <% uyarilar.forEach(function(uyari) { %>
+                                <tr class="hover:bg-surface-container-low transition-colors">
+                                    <td class="px-6 py-4 text-body-sm font-medium print:text-black"><%= uyari.tarih %></td>
+                                    <td class="px-6 py-4 text-body-sm print:text-black"><%= uyari.alici %></td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold <%= uyari.durum === 'Okundu' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %> print:bg-transparent print:text-black print:p-0">
+                                            <%= uyari.durum %>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                                <% if(uyarilar.length === 0) { %>
+                                <tr><td colspan="3" class="px-6 py-4 text-center text-body-sm text-on-surface-variant print:text-black">Uyarı kaydı bulunamadı.</td></tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SUMMARY CARDS / MICRO INTERACTION METRICS -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 print:grid-cols-4 print:gap-4 print:mt-8">
+                <div class="p-6 bg-primary text-white rounded-xl card-shadow print:border print:border-gray-300 print:bg-white print:text-black print:shadow-none">
+                    <p class="text-label-md uppercase opacity-80 mb-1 print:text-black">Kalan Süre</p>
+                    <h4 class="text-display-lg font-display-lg print:text-black"><%= contract.status.kalanGun %></h4>
+                    <div class="w-full bg-white/20 h-1 mt-4 rounded-full print:bg-gray-200">
+                        <div class="bg-white h-full w-[70%] rounded-full print:bg-black"></div>
+                    </div>
+                </div>
+                <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print:border-gray-300 print:shadow-none">
+                    <p class="text-label-md uppercase text-on-surface-variant mb-1 print:text-black">Risk Seviyesi</p>
+                    <div class="flex items-center">
+                        <span class="material-symbols-outlined mr-2 <%= contract.status.textClass %> print:text-black"><%= contract.status.label === 'Kritik' || contract.status.label === 'Süresi Doldu' ? 'warning' : 'verified_user' %></span>
+                        <h4 class="text-headline-md font-headline-md print:text-black"><%= contract.status.label === 'Normal' ? 'Düşük' : contract.status.label === 'Yaklaşan' ? 'Orta' : 'Yüksek' %></h4>
+                    </div>
+                </div>
+                <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print:border-gray-300 print:shadow-none">
+                    <p class="text-label-md uppercase text-on-surface-variant mb-1 print:text-black">Son Güncelleme</p>
+                    <h4 class="text-headline-md font-headline-md print:text-black"><%= new Date().toLocaleDateString('tr-TR') %></h4>
+                </div>
+                <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print:border-gray-300 print:shadow-none">
+                    <p class="text-label-md uppercase text-on-surface-variant mb-1 print:text-black">Ek Dosyalar</p>
+                    <div class="flex items-center">
+                        <span class="material-symbols-outlined text-primary mr-2 print:text-black">attach_file</span>
+                        <h4 class="text-headline-md font-headline-md print:text-black">0 Adet</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<%- include('partials/footer') %>

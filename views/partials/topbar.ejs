@@ -1,0 +1,30 @@
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] print:w-full h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-gutter z-40 print:hidden">
+    <div class="flex items-center gap-4">
+        <h2 class="font-title-lg text-title-lg text-primary font-bold"><%= pageTitle %></h2>
+    </div>
+    <div class="flex items-center gap-6">
+        <div class="relative group">
+            <input class="bg-surface-container-low border-none rounded-full px-4 py-1.5 w-64 text-body-sm focus:ring-2 focus:ring-primary transition-all" placeholder="Kontrat ara..." type="text"/>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+        </div>
+        <div class="flex items-center gap-3 border-l border-outline-variant pl-6 relative">
+            
+            <!-- Ayarlar Dropdown -->
+            <div class="relative group/settings">
+                <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer" data-icon="settings">settings</button>
+                <div class="absolute right-0 mt-2 w-48 bg-surface border border-outline-variant rounded-xl shadow-lg opacity-0 invisible group-hover/settings:opacity-100 group-hover/settings:visible transition-all duration-200 z-50">
+                    <div class="p-2">
+                        <button class="w-full text-left px-4 py-2 text-body-sm hover:bg-surface-container rounded-lg flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">dark_mode</span>
+                            Dark Mod
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center overflow-hidden border border-outline ml-2 cursor-pointer text-sm font-bold">
+                <%= user && user.fullName ? user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'U' %>
+            </div>
+        </div>
+    </div>
+</header>

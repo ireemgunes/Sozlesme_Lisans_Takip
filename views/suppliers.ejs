@@ -1,0 +1,74 @@
+<%- include('partials/head', { title: 'Kontrat Takip - Tedarikçiler ve Raporlar' }) %>
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+</style>
+<body class="bg-background text-on-background font-body-base">
+    <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
+    
+    <main class="ml-64 min-h-screen">
+        <%- include('partials/topbar', { pageTitle: 'Sistem Yönetimi', user: user }) %>
+        
+        <div class="pt-24 px-gutter pb-margin-page max-w-container-max mx-auto space-y-stack-lg">
+            <!-- Section 1: Tedarikçiler (Suppliers) -->
+            <section id="suppliers-section">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h3 class="font-display-lg text-display-lg text-primary">Tedarikçi Yönetimi</h3>
+                        <p class="text-body-base text-on-surface-variant">Sistemdeki aktif tedarikçi listesini ve iletişim bilgilerini yönetin.</p>
+                    </div>
+                    <button class="bg-primary text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-lg" onclick="alert('Bu özellik yapım aşamasındadır.')">
+                        <span class="material-symbols-outlined">add_business</span>
+                        Yeni Tedarikçi Ekle
+                    </button>
+                </div>
+                
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-surface-container-low text-on-surface-variant">
+                                    <th class="px-6 py-4 font-label-md text-label-md uppercase tracking-wider">Unvan</th>
+                                    <th class="px-6 py-4 font-label-md text-label-md uppercase tracking-wider">İlgili Kişi</th>
+                                    <th class="px-6 py-4 font-label-md text-label-md uppercase tracking-wider">Telefon</th>
+                                    <th class="px-6 py-4 font-label-md text-label-md uppercase tracking-wider">E-posta</th>
+                                    <th class="px-6 py-4 font-label-md text-label-md uppercase tracking-wider">Notlar</th>
+                                    <th class="px-6 py-4 font-label-md text-label-md uppercase tracking-wider text-right">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant">
+                                <% suppliers.forEach(function(supplier, index) { 
+                                    const bgColors = ['bg-primary-fixed text-primary', 'bg-secondary-fixed text-secondary', 'bg-tertiary-fixed text-tertiary', 'bg-error-container text-error'];
+                                    const colorClass = bgColors[index % bgColors.length];
+                                %>
+                                <tr class="hover:bg-surface-bright transition-colors group">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded flex items-center justify-center font-bold <%= colorClass %>"><%= supplier.kisaltma %></div>
+                                            <span class="font-title-lg text-body-base"><%= supplier.unvan %></span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-on-surface-variant"><%= supplier.ilgiliKisi %></td>
+                                    <td class="px-6 py-4 text-on-surface-variant"><%= supplier.telefon %></td>
+                                    <td class="px-6 py-4 text-on-surface-variant"><%= supplier.eposta %></td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-body-sm text-on-surface-variant truncate max-w-[150px] block"><%= supplier.notlar %></span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <button class="text-primary hover:bg-primary-fixed p-2 rounded transition-colors material-symbols-outlined" onclick="alert('Düzenleme işlevi yapım aşamasındadır.')">edit</button>
+                                        <button class="text-error hover:bg-error-container p-2 rounded transition-colors material-symbols-outlined" onclick="alert('Silme işlevi yapım aşamasındadır.')">delete</button>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+        </div>
+    </main>
+<%- include('partials/footer') %>
