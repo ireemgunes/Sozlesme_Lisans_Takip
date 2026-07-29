@@ -4,6 +4,7 @@ const path = require('path');
 const morgan = require('morgan');
 const session = require('express-session');
 require('./jobs/notificationJob');
+require('./bot'); // Telegram Bot'unu başlat
 
 const app = express();
 

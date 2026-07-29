@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
   role      TEXT NOT NULL CHECK (role IN ('yonetici', 'operator', 'goruntuleyen')),
+  telegram_chat_id TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

@@ -1,5 +1,6 @@
 const cron = require('node-cron');
 const supabase = require('../db/supabase');
+const { sendNotificationToAdmins } = require('../bot');
 
 const task = cron.schedule('0 8 * * *', async () => {
   const timestamp = new Date().toISOString();
@@ -43,9 +44,16 @@ const task = cron.schedule('0 8 * * *', async () => {
       console.error('[CRON] Log kayıt hatası:', logError.message);
     } else {
       console.log(`[CRON] ${contracts.length} sözleşme için bildirim logu oluşturuldu:`);
+      
+      let telegramMessage = `⚠️ *Süresi Yaklaşan Sözleşmeler*\n\n`;
+      
       for (const c of contracts) {
         console.log(`  📋 ${c.ad} → Bitiş: ${c.bitis_tarihi}`);
+        telegramMessage += `📄 *${c.ad}*\nBitiş: ${c.bitis_tarihi}\nSorumlu: ${c.sorumlu || '-'}\nDepartman: ${c.departman || '-'}\n\n`;
       }
+      
+      // Telegram üzerinden yetkililere mesajı gönder
+      await sendNotificationToAdmins(telegramMessage);
     }
   } catch (err) {
     console.error('[CRON] Beklenmedik hata:', err.message);
