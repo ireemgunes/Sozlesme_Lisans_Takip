@@ -13,7 +13,44 @@ if (token && token !== 'senin_bot_tokenin') {
     // /start command
     bot.onText(/\/start/, (msg) => {
         const chatId = msg.chat.id;
-        bot.sendMessage(chatId, "Sözleşme Takip Sistemine Hoş Geldiniz! Lütfen hesabınızı eşleştirmek için:\n/login <kullanici_adi> <sifre>\nkomutunu kullanın.");
+        const welcomeMessage = `🏢 *Sözleşme & Lisans Takip Sistemi*\n\nHoş geldiniz! 👋\nSistemi Telegram üzerinden kullanabilmek ve anlık bildirimler almak için hesabınızı eşleştirmeniz gerekmektedir.\n\n🔑 *Giriş yapmak için komutu kopyalayarak doldurun:*\n\`/login kullanici_adi sifre\``;
+        bot.sendMessage(chatId, welcomeMessage, { parse_mode: 'Markdown' });
+    });
+
+    // Helper function to get user by chat ID
+    const getUserByChatId = async (chatId) => {
+        const { data: user } = await supabase
+            .from('users')
+            .select('*')
+            .eq('telegram_chat_id', chatId.toString())
+            .single();
+        return user;
+    };
+
+    // /komutlar command
+    bot.onText(/\/komutlar/, async (msg) => {
+        const chatId = msg.chat.id;
+        
+        try {
+            const user = await getUserByChatId(chatId);
+            
+            let komutlarMsg = `📋 *Sistem Komutları*\n\n`;
+            komutlarMsg += `🔓 \`/login <kullanici_adi> <sifre>\` - Hesabınızı eşleştirir.\n`;
+            
+            if (user) {
+                komutlarMsg += `🔍 \`/sorgula <kelime>\` - İlgili kelimeyi içeren kayıtları listeler.\n`;
+                if (user.role === 'yonetici' || user.role === 'operator') {
+                    komutlarMsg += `➕ \`/ekle <Sözleşme Adı>, <Başlangıç>, <Bitiş>\` - Hızlıca yeni bir kayıt oluşturur.\n`;
+                }
+            } else {
+                komutlarMsg += `\n_Diğer komutları görebilmek için lütfen giriş yapınız._`;
+            }
+
+            bot.sendMessage(chatId, komutlarMsg, { parse_mode: 'Markdown' });
+        } catch (err) {
+            console.error(err);
+            bot.sendMessage(chatId, '⚠️ *Hata:* Komutlar yüklenirken bir sorun oluştu.', { parse_mode: 'Markdown' });
+        }
     });
 
     // /login command
@@ -30,12 +67,12 @@ if (token && token !== 'senin_bot_tokenin') {
                 .single();
 
             if (error || !user) {
-                return bot.sendMessage(chatId, 'Kullanıcı adı veya şifre hatalı.');
+                return bot.sendMessage(chatId, '❌ *Hata:* Kullanıcı adı veya şifre hatalı.', { parse_mode: 'Markdown' });
             }
 
             const isValid = await bcrypt.compare(password, user.password_hash);
             if (!isValid) {
-                return bot.sendMessage(chatId, 'Kullanıcı adı veya şifre hatalı.');
+                return bot.sendMessage(chatId, '❌ *Hata:* Kullanıcı adı veya şifre hatalı.', { parse_mode: 'Markdown' });
             }
 
             // Save chat_id
@@ -45,25 +82,23 @@ if (token && token !== 'senin_bot_tokenin') {
                 .eq('id', user.id);
 
             if (updateError) {
-                return bot.sendMessage(chatId, 'Hesap eşleştirilirken bir hata oluştu.');
+                return bot.sendMessage(chatId, '⚠️ *Uyarı:* Hesap eşleştirilirken bir hata oluştu.', { parse_mode: 'Markdown' });
             }
 
-            bot.sendMessage(chatId, `Başarıyla giriş yaptınız, ${user.full_name}! Rütbeniz: ${user.role}.\n\nKullanabileceğiniz komutlar:\n/sorgula <kelime>${user.role === 'yonetici' || user.role === 'operator' ? '\n/ekle <Sözleşme Adı>, <Başlangıç: YYYY-MM-DD>, <Bitiş: YYYY-MM-DD>' : ''}`);
+            let successMessage = `✅ *Hesap Eşleştirildi!*\n\nHoş geldin, *${user.full_name}* 👤\nYetki Seviyeniz: _${user.role.charAt(0).toUpperCase() + user.role.slice(1)}_\n\n`;
+            successMessage += `📌 *Kullanabileceğiniz Hızlı Komutlar:*\n`;
+            successMessage += `🔍 \`/sorgula <kelime>\` - İlgili kelimeyi içeren kayıtları listeler.\n`;
+            
+            if (user.role === 'yonetici' || user.role === 'operator') {
+                successMessage += `➕ \`/ekle <Sözleşme Adı>, <Başlangıç>, <Bitiş>\` - Hızlıca yeni bir kayıt oluşturur.\n`;
+            }
+
+            bot.sendMessage(chatId, successMessage, { parse_mode: 'Markdown' });
         } catch (err) {
             console.error(err);
-            bot.sendMessage(chatId, 'Bir hata oluştu.');
+            bot.sendMessage(chatId, '⚠️ *Sistem Hatası:* İşleminiz şu anda gerçekleştirilemiyor.', { parse_mode: 'Markdown' });
         }
     });
-
-    // Helper function to get user by chat ID
-    const getUserByChatId = async (chatId) => {
-        const { data: user } = await supabase
-            .from('users')
-            .select('*')
-            .eq('telegram_chat_id', chatId.toString())
-            .single();
-        return user;
-    };
 
     // /sorgula command
     bot.onText(/\/sorgula (.+)/, async (msg, match) => {
@@ -72,7 +107,7 @@ if (token && token !== 'senin_bot_tokenin') {
 
         const user = await getUserByChatId(chatId);
         if (!user) {
-            return bot.sendMessage(chatId, 'Lütfen önce /login komutu ile giriş yapın.');
+            return bot.sendMessage(chatId, '🚫 *Yetkisiz Erişim:*\nLütfen önce `/login <kullanici_adi> <sifre>` komutu ile giriş yapın.', { parse_mode: 'Markdown' });
         }
 
         try {
@@ -85,18 +120,20 @@ if (token && token !== 'senin_bot_tokenin') {
             if (error) throw error;
 
             if (!contracts || contracts.length === 0) {
-                return bot.sendMessage(chatId, `"${query}" ile eşleşen sözleşme bulunamadı.`);
+                return bot.sendMessage(chatId, `ℹ️ _"${query}"_ ile eşleşen aktif bir sözleşme veya lisans bulunamadı.`, { parse_mode: 'Markdown' });
             }
 
-            let response = `🔎 "${query}" için sonuçlar:\n\n`;
+            let response = `🔎 *Arama Sonuçları:* _"${query}"_\n\n`;
             contracts.forEach(c => {
-                response += `📄 *${c.ad}*\nBitiş: ${c.bitis_tarihi}\nSorumlu: ${c.sorumlu || '-'}\n\n`;
+                response += `📄 *${c.ad}*\n`;
+                response += `   🗓 Bitiş Tarihi: \`${c.bitis_tarihi}\`\n`;
+                response += `   👤 Sorumlu: _${c.sorumlu || 'Atanmamış'}_\n\n`;
             });
 
             bot.sendMessage(chatId, response, { parse_mode: 'Markdown' });
         } catch (err) {
             console.error(err);
-            bot.sendMessage(chatId, 'Sorgulama sırasında bir hata oluştu.');
+            bot.sendMessage(chatId, '⚠️ *Hata:* Sorgulama sırasında veritabanına ulaşılamadı.', { parse_mode: 'Markdown' });
         }
     });
 
@@ -106,11 +143,11 @@ if (token && token !== 'senin_bot_tokenin') {
         const user = await getUserByChatId(chatId);
 
         if (!user) {
-            return bot.sendMessage(chatId, 'Lütfen önce /login komutu ile giriş yapın.');
+            return bot.sendMessage(chatId, '🚫 *Yetkisiz Erişim:*\nLütfen önce `/login <kullanici_adi> <sifre>` komutu ile giriş yapın.', { parse_mode: 'Markdown' });
         }
 
         if (user.role !== 'yonetici' && user.role !== 'operator') {
-            return bot.sendMessage(chatId, 'Bu komutu kullanmaya yetkiniz yok.');
+            return bot.sendMessage(chatId, '🚫 *Erişim Reddedildi:*\nBu işlemi gerçekleştirmek için yeterli yetkiniz bulunmuyor.', { parse_mode: 'Markdown' });
         }
 
         const ad = match[1].trim();
@@ -129,13 +166,14 @@ if (token && token !== 'senin_bot_tokenin') {
 
             if (error) {
                 console.error(error);
-                return bot.sendMessage(chatId, 'Sözleşme eklenirken veritabanı hatası oluştu. Tarih formatının YYYY-MM-DD olduğundan emin olun.');
+                return bot.sendMessage(chatId, '❌ *Hata:* Kayıt eklenemedi. Lütfen tarih formatının `YYYY-MM-DD` olduğuna emin olun.', { parse_mode: 'Markdown' });
             }
 
-            bot.sendMessage(chatId, `✅ "${ad}" başarıyla eklendi!`);
+            const successMsg = `✅ *Yeni Kayıt Oluşturuldu!*\n\n📄 *Kayıt Adı:* ${ad}\n🟢 *Başlangıç:* \`${baslangic_tarihi}\`\n🔴 *Bitiş:* \`${bitis_tarihi}\`\n👤 *Oluşturan:* _${user.full_name}_`;
+            bot.sendMessage(chatId, successMsg, { parse_mode: 'Markdown' });
         } catch (err) {
             console.error(err);
-            bot.sendMessage(chatId, 'Beklenmeyen bir hata oluştu.');
+            bot.sendMessage(chatId, '⚠️ *Hata:* Beklenmeyen bir sistem hatası oluştu.', { parse_mode: 'Markdown' });
         }
     });
 
