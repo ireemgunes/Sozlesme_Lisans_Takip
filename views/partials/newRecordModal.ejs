@@ -1,80 +1,147 @@
 <!-- New Record Modal -->
-<div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-black/50 flex items-center justify-center p-4" id="newRecordModal">
-    <div class="bg-surface-container-lowest text-on-surface w-full max-w-3xl rounded-2xl shadow-2xl border border-outline-variant overflow-hidden animate-in fade-in zoom-in duration-300 max-h-[90vh] flex flex-col">
-        <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                    <span class="material-symbols-outlined text-2xl">add_circle</span>
+<div class="hidden fixed inset-0 z-[100] backdrop-blur-md bg-black/60 flex items-center justify-center p-4" id="newRecordModal">
+    <div class="bg-surface text-on-surface w-full max-w-4xl rounded-[2rem] shadow-2xl border border-outline-variant overflow-hidden animate-in fade-in zoom-in duration-300 max-h-[90vh] flex flex-col">
+        
+        <!-- Header -->
+        <div class="px-8 py-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest shrink-0 relative overflow-hidden">
+            <!-- Decorative background elements -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+            
+            <div class="flex items-center gap-4 relative z-10">
+                <div class="w-12 h-12 rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center shadow-inner">
+                    <span class="material-symbols-outlined text-[28px]">add_box</span>
                 </div>
                 <div>
-                    <h3 class="font-title-lg text-title-lg text-primary font-bold">Yeni Kontrat / Lisans Kaydı</h3>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant">Sistemdeki sözleşme veya lisans detaylarını giriniz.</p>
+                    <h3 class="font-display-sm text-display-sm font-bold text-on-surface">Yeni Kayıt Oluştur</h3>
+                    <p class="font-body-sm text-on-surface-variant mt-1">Sisteme yeni bir sözleşme, lisans veya bakım anlaşması ekleyin.</p>
                 </div>
             </div>
-            <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant transition-colors cursor-pointer" onclick="closeNewRecordModal()">
-                <span class="material-symbols-outlined" data-icon="close">close</span>
+            <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-all cursor-pointer relative z-10 group" onclick="closeNewRecordModal()">
+                <span class="material-symbols-outlined group-hover:rotate-90 transition-transform duration-300">close</span>
             </button>
         </div>
-        <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
-            <form class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4" id="newRecordForm" action="/kayitlar" method="POST">
-                <!-- Kayıt Adı -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="kayit_adi">Kayıt / Sözleşme Adı *</label>
-                    <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="kayit_adi" name="kayit_adi" placeholder="Örn: Microsoft 365 Enterprise" required type="text"/>
+
+        <!-- Form Body -->
+        <div class="p-8 overflow-y-auto custom-scrollbar flex-1 bg-surface-container-lowest/50">
+            <form id="newRecordForm" action="/kayitlar" method="POST" class="space-y-8">
+                
+                <!-- Section 1: Temel Bilgiler -->
+                <div class="bg-surface rounded-2xl p-6 shadow-sm border border-outline-variant/50 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 w-1 h-full bg-primary"></div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-symbols-outlined text-primary">info</span>
+                        <h4 class="font-title-md font-bold text-on-surface">Temel Bilgiler</h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Kayıt Adı -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="kayit_adi">Kayıt / Sözleşme Adı <span class="text-error">*</span></label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 group-focus-within:text-primary transition-colors text-[20px]">badge</span>
+                                <input class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl pl-11 pr-4 py-3 text-body-base focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="kayit_adi" name="kayit_adi" placeholder="Örn: Microsoft 365 Enterprise" required type="text"/>
+                            </div>
+                        </div>
+
+                        <!-- Kategori -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="kategori">Kategori</label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 group-focus-within:text-primary transition-colors text-[20px]">category</span>
+                                <input class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl pl-11 pr-4 py-3 text-body-base focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="kategori" name="kategori" placeholder="Örn: Ofis Yazılımları" type="text"/>
+                            </div>
+                        </div>
+
+                        <!-- Türü -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="turu">Türü</label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 group-focus-within:text-primary transition-colors text-[20px] pointer-events-none z-10">style</span>
+                                <select class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl pl-11 pr-4 py-3 text-body-base focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none cursor-pointer" id="turu" name="turu">
+                                    <option value="Lisans">Lisans</option>
+                                    <option value="Bakım">Bakım</option>
+                                    <option value="SSL">SSL Sertifikası</option>
+                                    <option value="Hizmet">Hizmet Sözleşmesi</option>
+                                    <option value="Diğer">Diğer</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+                            </div>
+                        </div>
+
+                        <!-- Tedarikçi -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="tedarikci">Tedarikçi</label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 group-focus-within:text-primary transition-colors text-[20px] pointer-events-none z-10">storefront</span>
+                                <select class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl pl-11 pr-4 py-3 text-body-base focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none cursor-pointer" id="tedarikci" name="tedarikci">
+                                    <option value="">Tedarikçi Seçiniz...</option>
+                                    <% if (typeof suppliers !== 'undefined' && suppliers && suppliers.length > 0) { %>
+                                        <% suppliers.forEach(function(s) { %>
+                                            <option value="<%= s.id %>"><%= s.unvan %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <!-- Türü -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="turu">Türü</label>
-                    <select class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="turu" name="turu">
-                        <option value="Lisans">Lisans</option>
-                        <option value="Bakım">Bakım</option>
-                        <option value="SSL">SSL Sertifikası</option>
-                        <option value="Hizmet">Hizmet Sözleşmesi</option>
-                        <option value="Diğer">Diğer</option>
-                    </select>
-                </div>
-                <!-- Tedarikçi -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="tedarikci">Tedarikçi</label>
-                    <select class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="tedarikci" name="tedarikci">
-                        <option value="">Tedarikçi Seçiniz...</option>
-                        <% if (typeof suppliers !== 'undefined' && suppliers && suppliers.length > 0) { %>
-                            <% suppliers.forEach(function(s) { %>
-                                <option value="<%= s.id %>"><%= s.unvan %></option>
-                            <% }); %>
-                        <% } %>
-                    </select>
-                </div>
-                <!-- Kategori -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="kategori">Kategori</label>
-                    <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="kategori" name="kategori" placeholder="Örn: Ofis Yazılımları" type="text"/>
-                </div>
-                <!-- Ücret -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="ucret">Ücret (₺)</label>
-                    <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="ucret" name="ucret" placeholder="0.00" step="0.01" type="number"/>
-                </div>
-                <!-- Sorumlu Kişi -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="sorumlu">Sorumlu Kişi</label>
-                    <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="sorumlu" name="sorumlu" placeholder="Örn: Ahmet Yılmaz" type="text"/>
-                </div>
-                <!-- Başlangıç Tarihi -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="baslangic_tarihi">Başlangıç Tarihi *</label>
-                    <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="baslangic_tarihi" name="baslangic_tarihi" required type="date"/>
-                </div>
-                <!-- Bitiş Tarihi -->
-                <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="bitis_tarihi">Bitiş Tarihi *</label>
-                    <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="bitis_tarihi" name="bitis_tarihi" required type="date"/>
+
+                <!-- Section 2: Finans ve Planlama -->
+                <div class="bg-surface rounded-2xl p-6 shadow-sm border border-outline-variant/50 relative overflow-hidden">
+                    <div class="absolute left-0 top-0 w-1 h-full bg-secondary"></div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="material-symbols-outlined text-secondary">payments</span>
+                        <h4 class="font-title-md font-bold text-on-surface">Finans ve Planlama</h4>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Başlangıç Tarihi -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="baslangic_tarihi">Başlangıç Tarihi <span class="text-error">*</span></label>
+                            <div class="relative group">
+                                <input class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl px-4 py-3 text-body-base focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all cursor-pointer" id="baslangic_tarihi" name="baslangic_tarihi" required type="date"/>
+                            </div>
+                        </div>
+
+                        <!-- Bitiş Tarihi -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="bitis_tarihi">Bitiş Tarihi <span class="text-error">*</span></label>
+                            <div class="relative group">
+                                <input class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl px-4 py-3 text-body-base focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all cursor-pointer" id="bitis_tarihi" name="bitis_tarihi" required type="date"/>
+                            </div>
+                        </div>
+
+                        <!-- Ücret -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="ucret">Yıllık Ücret</label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 group-focus-within:text-secondary transition-colors text-[20px]">account_balance_wallet</span>
+                                <input class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl pl-11 pr-12 py-3 text-body-base focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all font-mono" id="ucret" name="ucret" placeholder="0.00" step="0.01" type="number"/>
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant font-medium">₺</span>
+                            </div>
+                        </div>
+
+                        <!-- Sorumlu Kişi -->
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block font-label-md font-medium text-on-surface-variant mb-1.5" for="sorumlu">Şirket İçi Sorumlu</label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/70 group-focus-within:text-secondary transition-colors text-[20px]">person</span>
+                                <input class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl pl-11 pr-4 py-3 text-body-base focus:ring-2 focus:ring-secondary/20 focus:border-secondary outline-none transition-all" id="sorumlu" name="sorumlu" placeholder="Örn: Ahmet Yılmaz" type="text"/>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
-        <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant shrink-0">
-            <button class="px-6 py-2.5 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors cursor-pointer" onclick="closeNewRecordModal()">Vazgeç</button>
-            <button class="px-6 py-2.5 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all cursor-pointer" onclick="document.getElementById('newRecordForm').submit()">Kaydet</button>
+
+        <!-- Footer Actions -->
+        <div class="px-8 py-5 bg-surface border-t border-outline-variant flex justify-end gap-3 shrink-0">
+            <button class="px-6 py-2.5 rounded-xl font-bold text-on-surface-variant hover:bg-surface-container-high transition-colors cursor-pointer" onclick="closeNewRecordModal()">Vazgeç</button>
+            <button class="px-8 py-2.5 rounded-xl font-bold bg-primary text-on-primary hover:bg-primary-container shadow-md hover:shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-2" onclick="document.getElementById('newRecordForm').submit()">
+                <span class="material-symbols-outlined text-[20px]">save</span>
+                Kaydı Tamamla
+            </button>
         </div>
     </div>
 </div>
@@ -95,12 +162,17 @@
     function closeNewRecordModal() {
         const modal = document.getElementById('newRecordModal');
         if(modal) {
-            modal.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
+            modal.classList.add('opacity-0');
+            modal.children[0].classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }, 300);
         }
     }
     
-    // Close modal on outside click
     document.addEventListener('click', function(e) {
         const modal = document.getElementById('newRecordModal');
         if(modal && e.target === modal) {
@@ -108,7 +180,6 @@
         }
     });
 
-    // Close modal on Escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeNewRecordModal();
