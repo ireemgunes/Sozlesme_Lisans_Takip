@@ -12,9 +12,14 @@ exports.getLoginPage = (req, res) => {
 };
 
 exports.postLogin = (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, remember } = req.body;
   const user = MOCK_USERS.find(u => u.username === username && u.password === password);
   if (user) {
+    if (remember) {
+      req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 Gün
+    } else {
+      req.session.cookie.maxAge = 24 * 60 * 60 * 1000; // 1 Gün
+    }
     req.session.user = { id: user.id, username: user.username, fullName: user.fullName, role: user.role };
     return res.redirect('/');
   }
