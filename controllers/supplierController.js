@@ -31,3 +31,8 @@ exports.getReports = (req, res) => {
   const user = req.session ? req.session.user : null;
   res.render('reports', { user, reportData, currentPage: 'raporlar' });
 };
+
+exports.handleSupplierPost = (req, res) => {
+  // Şimdilik sadece yönlendirme yapıyoruz (mock db). İleride Supabase'e kayıt eklenecek.
+  res.redirect('/tedarikciler');
+};

@@ -1,7 +1,7 @@
 <%- include('partials/head', { title: 'Kontrat Takip - Kayıtlar' }) %>
     <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
     
-    <main class="ml-64 flex flex-col min-h-screen">
+    <main class="ml-64 pt-16 flex flex-col h-screen">
         <%- include('partials/topbar', { pageTitle: 'Kayıt Listesi', user: user }) %>
         
         <!-- Filter Bar -->
@@ -75,7 +75,7 @@
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex justify-end gap-2">
                                         <a href="/kayitlar/<%= contract.id %>" class="p-2 text-primary hover:bg-primary-container/20 rounded-lg transition-colors inline-block" title="Detay"><span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span></a>
-                                        <a href="/kayitlar/<%= contract.id %>/duzenle" class="p-2 text-outline hover:bg-surface-container rounded-lg transition-colors inline-block" title="Düzenle"><span class="material-symbols-outlined text-lg" data-icon="edit">edit</span></a>
+                                        <button onclick="openEditRecordModal()" class="p-2 text-outline hover:bg-surface-container rounded-lg transition-colors inline-block cursor-pointer" title="Düzenle"><span class="material-symbols-outlined text-lg" data-icon="edit">edit</span></button>
                                         <button class="p-2 text-tertiary-container hover:bg-tertiary-fixed rounded-lg transition-colors" onclick="openRenewModal('<%= contract.ad %>')" title="Yenile"><span class="material-symbols-outlined text-lg" data-icon="sync">sync</span></button>
                                     </div>
                                 </td>
@@ -161,8 +161,7 @@
         function closeRenewModal() {
             const modal = document.getElementById('renewModal');
             modal.classList.add('hidden');
-            // Remove only if we aren't meant to be locked anyway
-            // document.body.classList.remove('overflow-hidden');
+            document.body.classList.remove('overflow-hidden');
         }
 
         function confirmRenew() {

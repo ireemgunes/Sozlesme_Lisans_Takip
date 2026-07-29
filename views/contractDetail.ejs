@@ -14,7 +14,7 @@
                     <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-label-md font-bold">KONTRAT ID: #<%= contract.id %></span>
                     <span class="<%= contract.status.bgClass %> <%= contract.status.textClass %> px-3 py-1 rounded-full text-label-md font-bold uppercase"><%= contract.status.label %></span>
                 </div>
-                <div class="flex space-x-4">
+                <div class="flex space-x-4 print:hidden">
                     <a href="/kayitlar" class="flex items-center px-4 py-2 border border-outline text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all font-semibold text-body-sm">
                         <span class="material-symbols-outlined mr-2 text-[20px]">arrow_back</span>
                         Geri Dön
