@@ -2,26 +2,90 @@
     <div class="flex items-center gap-4">
         <h2 class="font-title-lg text-title-lg text-primary font-bold"><%= pageTitle %></h2>
     </div>
-    <div class="flex items-center gap-6">
-        <div class="relative group">
-            <input class="bg-surface-container-low border-none rounded-full px-4 py-1.5 w-64 text-body-sm focus:ring-2 focus:ring-primary transition-all" placeholder="Kontrat ara..." type="text"/>
-            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
-        </div>
-        <div class="flex items-center gap-3 border-l border-outline-variant pl-6 relative">
-            
-            <!-- Dark Mode Simgesi -->
-            <button id="darkModeToggleBtn" onclick="toggleDarkMode(event)" class="flex items-center justify-center p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer" title="Koyu Moda Geç">
-                <span id="darkModeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
+    <div class="flex items-center gap-4">
+        <!-- Dark Mode Simgesi -->
+        <button id="darkModeToggleBtn" onclick="toggleDarkMode(event)" class="flex items-center justify-center p-2.5 rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer" title="Koyu Moda Geç">
+            <span id="darkModeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
+        </button>
+
+        <div class="h-6 w-px bg-outline-variant"></div>
+
+        <!-- Kullanıcı Profil Butonu ve Açılır Bilgi Kartı (Dropdown Popover) -->
+        <div class="relative">
+            <button onclick="toggleProfileDropdown(event)" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-surface-container-low transition-colors cursor-pointer outline-none" id="profileDropdownBtn">
+                <div class="h-9 w-9 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center border border-outline text-sm shadow-sm">
+                    <%= user && user.fullName ? user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'U' %>
+                </div>
+                <div class="hidden sm:block text-left pr-1">
+                    <span class="block text-body-sm font-bold text-on-surface leading-tight"><%= user && user.fullName ? user.fullName : 'Kullanıcı' %></span>
+                    <span class="block text-[11px] text-on-surface-variant font-medium capitalize"><%= user && user.role ? (user.role === 'yonetici' ? 'Yönetici' : user.role === 'operator' ? 'Operatör' : 'Görüntüleyen') : 'Kullanıcı' %></span>
+                </div>
+                <span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
             </button>
 
-            <div class="h-8 w-8 rounded-full bg-primary text-on-primary flex items-center justify-center overflow-hidden border border-outline ml-2 cursor-pointer text-sm font-bold">
-                <%= user && user.fullName ? user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'U' %>
+            <!-- Profil Açılır Kartı -->
+            <div id="profileDropdown" class="hidden absolute right-0 mt-3 w-72 bg-surface-container-lowest text-on-surface rounded-2xl shadow-2xl border border-outline-variant p-5 z-50 animate-in fade-in zoom-in-95 duration-200">
+                <!-- Header Profil Bilgisi -->
+                <div class="flex items-center gap-3 pb-4 mb-4 border-b border-outline-variant">
+                    <div class="h-12 w-12 rounded-full bg-primary text-on-primary font-bold text-lg flex items-center justify-center border border-outline shadow-sm shrink-0">
+                        <%= user && user.fullName ? user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'U' %>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h4 class="font-bold text-body-base text-on-surface truncate"><%= user && user.fullName ? user.fullName : 'Kullanıcı' %></h4>
+                        <p class="text-body-sm text-on-surface-variant font-medium truncate">@<%= user && user.username ? user.username : 'kullanici' %></p>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
+                            <%= user && user.role ? (user.role === 'yonetici' ? '👑 Yönetici' : user.role === 'operator' ? '🔧 Operatör' : '👁️ Görüntüleyen') : 'Kullanıcı' %>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Detaylı Kullanıcı Bilgileri -->
+                <div class="space-y-2 text-body-sm text-on-surface-variant mb-5">
+                    <div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+                        <span>Ad Soyad:</span>
+                        <span class="font-bold text-on-surface"><%= user && user.fullName ? user.fullName : '-' %></span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+                        <span>Kullanıcı Adı:</span>
+                        <span class="font-bold text-on-surface">@<%= user && user.username ? user.username : '-' %></span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+                        <span>Erişim Rolü:</span>
+                        <span class="font-bold text-on-surface capitalize"><%= user && user.role ? user.role : 'Standart' %></span>
+                    </div>
+                    <div class="flex justify-between items-center py-1">
+                        <span>Oturum Durumu:</span>
+                        <span class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Aktif Oturum
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Çıkış Butonu -->
+                <a href="/cikis" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-error/10 text-error hover:bg-error-container hover:text-on-error-container font-bold transition-all text-body-sm">
+                    <span class="material-symbols-outlined text-sm">logout</span>
+                    Güvenli Çıkış Yap
+                </a>
             </div>
         </div>
     </div>
 </header>
 
 <script>
+    function toggleProfileDropdown(e) {
+        if (e) e.stopPropagation();
+        var dd = document.getElementById('profileDropdown');
+        if (dd) dd.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', function(e) {
+        var dd = document.getElementById('profileDropdown');
+        var btn = document.getElementById('profileDropdownBtn');
+        if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && !btn.contains(e.target)) {
+            dd.classList.add('hidden');
+        }
+    });
+
     function updateDarkModeUI() {
         var isDark = document.documentElement.classList.contains('dark');
         var icon = document.getElementById('darkModeIcon');
@@ -58,7 +122,6 @@
 
         /* View Transitions API */
         if (document.startViewTransition) {
-            /* Geçiş yönüne göre class ekle ki CSS'teki z-index'ler tetiklensin */
             document.documentElement.classList.remove('going-dark', 'going-light');
             document.documentElement.classList.add(goingDark ? 'going-dark' : 'going-light');
 
@@ -67,7 +130,6 @@
             });
 
             transition.ready.then(function() {
-                /* Karanlığa geçerken yeni (siyah) temanın çapı büyür, Aydınlığa geçerken eski (siyah) temanın çapı küçülür */
                 var pseudo = goingDark ? '::view-transition-new(root)' : '::view-transition-old(root)';
                 
                 var clipPathArr = goingDark 
@@ -88,7 +150,6 @@
                 };
             });
         } else {
-            /* Tarayıcı desteklemiyorsa anında uygula */
             applyTheme(goingDark);
         }
     }
