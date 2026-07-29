@@ -1,33 +1,141 @@
 <%- include('partials/head', { title: 'Kontrat Takip - Kayıt Detayı' }) %>
 <style>
     .card-shadow { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); }
+
+    /* BASKI / PDF TEK SAYFA TAM BOY ÖZEL STİLLERİ */
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 10mm 12mm 10mm 12mm;
+        }
+
+        aside, header, nav, .print-hide, .print\:hidden, #quick-action, #renewDetailModal, #editRecordModal {
+            display: none !important;
+        }
+
+        html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-size: 13px !important;
+            line-height: 1.5 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+
+        main {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+
+        .print-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        h1, h2, h3, h4, h5, p, span, label, td, th, div {
+            color: #000000 !important;
+        }
+
+        /* Sayılar ve Tutar Alanlarının Kesilmesini Engelle */
+        .number-box, .money-box, td, th {
+            white-space: nowrap !important;
+            overflow: visible !important;
+        }
+
+        /* Kart Çerçeveleri ve Dikey Yayılma */
+        .print-card {
+            border: 1.5px solid #94a3b8 !important;
+            border-radius: 10px !important;
+            background: #ffffff !important;
+            padding: 20px 24px !important;
+            margin-bottom: 20px !important;
+            box-shadow: none !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .print-grid-3 {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 16px 24px !important;
+        }
+
+        .print-grid-2 {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 20px !important;
+            margin-bottom: 20px !important;
+        }
+
+        table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            font-size: 12px !important;
+        }
+
+        th, td {
+            padding: 9px 12px !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+        }
+
+        th {
+            background-color: #f1f5f9 !important;
+            font-weight: 700 !important;
+            font-size: 12px !important;
+        }
+
+        .print-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            border-bottom: 3px solid #00236f !important;
+            padding-bottom: 12px !important;
+            margin-bottom: 20px !important;
+        }
+
+        .print-footer-tag {
+            display: block !important;
+            text-align: center !important;
+            font-size: 11px !important;
+            color: #64748b !important;
+            border-t: 1px solid #e2e8f0 !important;
+            padding-top: 12px !important;
+            margin-top: 24px !important;
+        }
+    }
 </style>
     <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
     
     <%- include('partials/topbar', { pageTitle: 'Kayıt Detayı', user: user }) %>
     
     <main class="ml-64 pt-16 min-h-screen print:ml-0 print:pt-0 print:min-h-0 print:bg-white">
-        <div class="p-margin-page max-w-container-max mx-auto space-y-8 print:p-0 print:max-w-none print:w-full print:block">
-            <!-- HEADER ACTIONS -->
-            <div class="flex justify-between items-center">
-                <div class="flex items-center space-x-2">
-                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-label-md font-bold">KONTRAT ID: #<%= contract.id %></span>
-                    <span class="<%= contract.status.bgClass %> <%= contract.status.textClass %> px-3 py-1 rounded-full text-label-md font-bold uppercase"><%= contract.status.label %></span>
+        <div class="p-margin-page max-w-container-max mx-auto space-y-8 print-container print:p-0 print:max-w-none print:w-full">
+            
+            <!-- HEADER ACTIONS & PRINT BANNER -->
+            <div class="flex justify-between items-center print-header">
+                <div class="flex items-center space-x-3">
+                    <span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-label-md font-bold print:bg-gray-100 print:text-black print:border print:border-gray-400 print:text-sm">KONTRAT ID: #<%= contract.id %></span>
+                    <span class="<%= contract.status.bgClass %> <%= contract.status.textClass %> px-3 py-1 rounded-full text-label-md font-bold uppercase print:border print:border-gray-400 print:text-sm"><%= contract.status.label %></span>
                 </div>
-                <div class="flex space-x-4 print:hidden">
+                <div class="flex space-x-3 print-hide print:hidden">
                     <a href="/kayitlar" class="flex items-center px-4 py-2 border border-outline text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all font-semibold text-body-sm">
                         <span class="material-symbols-outlined mr-2 text-[20px]">arrow_back</span>
                         Geri Dön
                     </a>
-                    <button class="flex items-center px-4 py-2 border border-outline text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all font-semibold text-body-sm" onclick="window.print()">
+                    <button class="flex items-center px-4 py-2 border border-outline text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all font-semibold text-body-sm cursor-pointer" onclick="window.print()">
                         <span class="material-symbols-outlined mr-2 text-[20px]">print</span>
-                        Yazdır
+                        Yazdır / PDF
                     </button>
-                    <button class="flex items-center px-5 py-2 bg-primary text-white hover:bg-primary-container rounded-lg transition-all font-semibold shadow-md text-body-sm print:hidden" onclick="openEditRecordModal()">
+                    <button class="flex items-center px-5 py-2 bg-primary text-white hover:bg-primary-container rounded-lg transition-all font-semibold shadow-md text-body-sm cursor-pointer" onclick="openEditRecordModal()">
                         <span class="material-symbols-outlined mr-2 text-[20px]">edit</span>
                         Düzenle
                     </button>
-                    <button class="flex items-center px-5 py-2 bg-tertiary text-white hover:bg-tertiary-container rounded-lg transition-all font-semibold shadow-md text-body-sm print:hidden" onclick="openRenewModal()">
+                    <button class="flex items-center px-5 py-2 bg-tertiary text-white hover:bg-tertiary-container rounded-lg transition-all font-semibold shadow-md text-body-sm cursor-pointer" onclick="openRenewModal()">
                         <span class="material-symbols-outlined mr-2 text-[20px]">sync</span>
                         Yenile
                     </button>
@@ -35,83 +143,83 @@
             </div>
             
             <!-- TOP CARD: DETAILED INFORMATION -->
-            <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 card-shadow print:border-none print:shadow-none print:p-0 print:mb-8">
-                <div class="flex items-center mb-8 border-b border-outline-variant pb-4 print:mb-4">
-                    <span class="material-symbols-outlined text-primary mr-3 text-[32px] print:text-black"><%= contract.ikon || 'info' %></span>
-                    <h3 class="font-headline-md text-headline-md print:text-black"><%= contract.ad %></h3>
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 card-shadow print-card">
+                <div class="flex items-center mb-6 border-b border-outline-variant pb-4">
+                    <span class="material-symbols-outlined text-primary mr-3 text-[32px] print:text-black print-hide"><%= contract.ikon || 'info' %></span>
+                    <h3 class="font-headline-md text-headline-md print:text-2xl print:font-bold"><%= contract.ad %></h3>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-8 gap-x-12 print:grid-cols-3 print:gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-6 gap-x-12 print-grid-3">
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Tedarikçi Adı</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.tedarikci %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Tedarikçi Adı</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold"><%= contract.tedarikci %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Sözleşme Türü</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.tur %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Sözleşme Türü</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold"><%= contract.tur %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Referans No</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.referansNo %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Referans No</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold number-box"><%= contract.referansNo %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Başlangıç Tarihi</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.baslangicTarihi %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Başlangıç Tarihi</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold number-box"><%= contract.baslangicTarihi %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Bitiş Tarihi</label>
-                        <p class="font-title-lg text-title-lg <%= contract.status.textClass %> print:text-black"><%= contract.bitisTarihi %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Bitiş Tarihi</label>
+                        <p class="font-title-lg text-title-lg <%= contract.status.textClass %> print:text-base font-semibold number-box"><%= contract.bitisTarihi %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Toplam Tutar</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= Number(contract.ucret).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) %> ₺</p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Toplam Tutar</label>
+                        <p class="font-title-lg text-title-lg print:text-lg print:font-bold money-box"><%= Number(contract.ucret).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) %> ₺</p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Ödeme Periyodu</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.odemePeriodu %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Ödeme Periyodu</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold"><%= contract.odemePeriodu %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Sorumlu Kişi</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.sorumlu %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Sorumlu Kişi</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold"><%= contract.sorumlu %></p>
                     </div>
                     <div>
-                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 print:text-black font-bold">Departman</label>
-                        <p class="font-title-lg text-title-lg print:text-black"><%= contract.departman %></p>
+                        <label class="block text-label-md text-on-surface-variant uppercase tracking-wider mb-1 font-bold print:text-xs">Departman</label>
+                        <p class="font-title-lg text-title-lg print:text-base font-semibold"><%= contract.departman %></p>
                     </div>
                 </div>
             </div>
             
-            <!-- BENTO GRID FOR TABLES -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 print:block print:space-y-8">
+            <!-- TABLES GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 print-grid-2">
                 <!-- SECTION 1: YENİLEME GEÇMİŞİ -->
-                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden card-shadow print:border-gray-300 print:shadow-none print:break-inside-avoid">
-                    <div class="p-6 border-b border-outline-variant flex justify-between items-center print:border-gray-300 print:bg-white print:p-4">
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden card-shadow print-card">
+                    <div class="p-5 border-b border-outline-variant flex justify-between items-center">
                         <div class="flex items-center">
-                            <span class="material-symbols-outlined text-primary mr-3 print:text-black">history</span>
-                            <h3 class="font-title-lg text-title-lg print:text-black">Yenileme Geçmişi</h3>
+                            <span class="material-symbols-outlined text-primary mr-2 print-hide">history</span>
+                            <h3 class="font-title-lg text-title-lg print:text-base font-bold">Yenileme Geçmişi</h3>
                         </div>
                     </div>
-                    <div class="overflow-x-auto print:overflow-visible">
-                        <table class="w-full text-left print:border-collapse">
-                            <thead class="bg-surface-container-low print:bg-gray-100">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-surface-container-low">
                                 <tr>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Eski Başlangıç</th>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Eski Bitiş</th>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Ücret</th>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Yenileme Tarihi</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Eski Başlangıç</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Eski Bitiş</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Ücret</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Yenileme Tarihi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-outline-variant print:divide-gray-300">
+                            <tbody class="divide-y divide-outline-variant">
                                 <% yenilemeGecmisi.forEach(function(gecmis) { %>
-                                <tr class="hover:bg-surface-container-low transition-colors group">
-                                    <td class="px-6 py-4 text-body-sm font-medium print:text-black"><%= gecmis.eskiBaslangic %></td>
-                                    <td class="px-6 py-4 text-body-sm print:text-black"><%= gecmis.eskiBitis %></td>
-                                    <td class="px-6 py-4 text-body-sm print:text-black"><%= Number(gecmis.ucret).toLocaleString('tr-TR') %> ₺</td>
-                                    <td class="px-6 py-4 text-body-sm text-on-surface-variant print:text-black"><%= gecmis.yenilemeTarihi %></td>
+                                <tr>
+                                    <td class="px-4 py-3 text-body-sm font-medium number-box"><%= gecmis.eskiBaslangic %></td>
+                                    <td class="px-4 py-3 text-body-sm number-box"><%= gecmis.eskiBitis %></td>
+                                    <td class="px-4 py-3 text-body-sm font-bold money-box"><%= Number(gecmis.ucret).toLocaleString('tr-TR') %> ₺</td>
+                                    <td class="px-4 py-3 text-body-sm text-on-surface-variant number-box"><%= gecmis.yenilemeTarihi %></td>
                                 </tr>
                                 <% }); %>
                                 <% if(yenilemeGecmisi.length === 0) { %>
-                                <tr><td colspan="4" class="px-6 py-4 text-center text-body-sm text-on-surface-variant print:text-black">Henüz yenileme kaydı bulunmuyor.</td></tr>
+                                <tr><td colspan="4" class="px-4 py-4 text-center text-body-sm text-on-surface-variant">Henüz yenileme kaydı bulunmuyor.</td></tr>
                                 <% } %>
                             </tbody>
                         </table>
@@ -119,54 +227,76 @@
                 </div>
                 
                 <!-- SECTION 2: GÖNDERİLEN UYARILAR -->
-                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden card-shadow print:border-gray-300 print:shadow-none print:break-inside-avoid">
-                    <div class="p-6 border-b border-outline-variant flex justify-between items-center print:border-gray-300 print:bg-white print:p-4">
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden card-shadow print-card">
+                    <div class="p-5 border-b border-outline-variant flex justify-between items-center">
                         <div class="flex items-center">
-                            <span class="material-symbols-outlined text-primary mr-3 print:text-black">notifications_active</span>
-                            <h3 class="font-title-lg text-title-lg print:text-black">Gönderilen Uyarılar</h3>
+                            <span class="material-symbols-outlined text-primary mr-2 print-hide">notifications_active</span>
+                            <h3 class="font-title-lg text-title-lg print:text-base font-bold">Gönderilen Uyarılar</h3>
                         </div>
                     </div>
-                    <div class="overflow-x-auto print:overflow-visible">
-                        <table class="w-full text-left print:border-collapse">
-                            <thead class="bg-surface-container-low print:bg-gray-100">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-surface-container-low">
                                 <tr>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Tarih</th>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Alıcı</th>
-                                    <th class="px-6 py-4 text-label-md text-on-surface-variant font-bold uppercase print:border-b print:border-gray-300 print:text-black">Durum</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Tarih</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Alıcı</th>
+                                    <th class="px-4 py-3 text-label-md text-on-surface-variant font-bold uppercase">Durum</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-outline-variant print:divide-gray-300">
+                            <tbody class="divide-y divide-outline-variant">
                                 <% uyarilar.forEach(function(uyari) { %>
-                                <tr class="hover:bg-surface-container-low transition-colors">
-                                    <td class="px-6 py-4 text-body-sm font-medium print:text-black"><%= uyari.tarih %></td>
-                                    <td class="px-6 py-4 text-body-sm print:text-black"><%= uyari.alici %></td>
-                                    <td class="px-6 py-4">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold <%= uyari.durum === 'Gönderildi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %> print:bg-transparent print:text-black print:p-0">
+                                <tr>
+                                    <td class="px-4 py-3 text-body-sm font-medium number-box"><%= uyari.tarih %></td>
+                                    <td class="px-4 py-3 text-body-sm"><%= uyari.alici %></td>
+                                    <td class="px-4 py-3">
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold <%= uyari.durum === 'Gönderildi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %>">
                                             <%= uyari.durum %>
                                         </span>
                                     </td>
                                 </tr>
                                 <% }); %>
                                 <% if(uyarilar.length === 0) { %>
-                                <tr><td colspan="3" class="px-6 py-4 text-center text-body-sm text-on-surface-variant print:text-black">Uyarı kaydı bulunamadı.</td></tr>
+                                <tr><td colspan="3" class="px-4 py-4 text-center text-body-sm text-on-surface-variant">Uyarı kaydı bulunamadı.</td></tr>
                                 <% } %>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
+
+            <!-- SUMMARY CARDS STRIP -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 print-grid-3">
+                <div class="p-6 bg-primary text-white rounded-xl card-shadow print-card">
+                    <p class="text-label-md uppercase opacity-80 mb-1 font-bold print:text-xs">Kalan Süre</p>
+                    <h4 class="text-display-lg font-display-lg print:text-2xl font-bold number-box"><%= contract.status.kalanGun %> Gün</h4>
+                </div>
+                <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print-card">
+                    <p class="text-label-md uppercase text-on-surface-variant mb-1 font-bold print:text-xs">Risk Seviyesi</p>
+                    <h4 class="text-headline-md font-headline-md print:text-xl font-bold"><%= contract.status.label === 'Normal' ? 'Düşük' : contract.status.label === 'Yaklaşan' ? 'Orta' : 'Yüksek' %></h4>
+                </div>
+                <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print-card">
+                    <p class="text-label-md uppercase text-on-surface-variant mb-1 font-bold print:text-xs">Rapor Tarihi</p>
+                    <h4 class="text-headline-md font-headline-md print:text-xl font-bold number-box"><%= new Date().toLocaleDateString('tr-TR') %></h4>
+                </div>
+            </div>
+
+            <!-- PRINT FOOTER TAG -->
+            <div class="hidden print:block print-footer-tag">
+                Bu belge <strong>Sözleşme & Lisans Takip Sistemi</strong> tarafından otomatik üretilmiştir. (<%= new Date().toLocaleString('tr-TR') %>)
+            </div>
+
         </div>
     </main>
 
     <!-- Renew Modal -->
-    <div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-primary/20 flex items-center justify-center p-4" id="renewDetailModal">
+    <div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-primary/20 flex items-center justify-center p-4 print-hide" id="renewDetailModal">
         <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
             <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright">
                 <div>
                     <h3 class="font-title-lg text-title-lg text-primary font-bold">Kontrat Yenileme</h3>
                     <p class="font-body-sm text-body-sm text-on-surface-variant"><%= contract.ad %></p>
                 </div>
-                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors" onclick="closeRenewModal()">
+                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors cursor-pointer" onclick="closeRenewModal()">
                     <span class="material-symbols-outlined" data-icon="close">close</span>
                 </button>
             </div>
@@ -175,21 +305,21 @@
                     <div class="grid grid-cols-2 gap-6">
                         <div class="space-y-2">
                             <label class="font-body-sm font-semibold text-on-surface">Yeni Başlangıç Tarihi</label>
-                            <input class="w-full pl-4 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" name="yeni_baslangic" value="<%= contract.bitisTarihi %>" type="date" required/>
+                            <input class="w-full pl-4 pr-4 py-3 bg-surface text-on-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" name="yeni_baslangic" value="<%= contract.rawBitisTarihi || contract.bitisTarihi %>" type="date" required/>
                         </div>
                         <div class="space-y-2">
                             <label class="font-body-sm font-semibold text-on-surface">Yeni Bitiş Tarihi</label>
-                            <input class="w-full pl-4 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" name="yeni_bitis" type="date" required/>
+                            <input class="w-full pl-4 pr-4 py-3 bg-surface text-on-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" name="yeni_bitis" type="date" required/>
                         </div>
                     </div>
                     <div class="space-y-2">
                         <label class="font-body-sm font-semibold text-on-surface">Yenileme Ücreti (TL)</label>
-                        <input class="w-full pl-4 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" name="ucret" value="<%= contract.ucret %>" step="0.01" type="number"/>
+                        <input class="w-full pl-4 pr-4 py-3 bg-surface text-on-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" name="ucret" value="<%= contract.ucret %>" step="0.01" type="number"/>
                     </div>
                 </div>
                 <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant">
-                    <button type="button" class="px-6 py-3 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors" onclick="closeRenewModal()">Vazgeç</button>
-                    <button type="submit" class="px-6 py-3 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all">Kontratı Yenile</button>
+                    <button type="button" class="px-6 py-3 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors cursor-pointer" onclick="closeRenewModal()">Vazgeç</button>
+                    <button type="submit" class="px-6 py-3 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all cursor-pointer">Kontratı Yenile</button>
                 </div>
             </form>
         </div>

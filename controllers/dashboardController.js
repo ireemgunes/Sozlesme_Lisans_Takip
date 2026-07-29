@@ -1,4 +1,5 @@
 const { getStatusInfo } = require('../utils/statusColor');
+const { tarihFormatla } = require('../utils/dateHelpers');
 const supabase = require('../db/supabase');
 
 exports.getDashboard = async (req, res) => {
@@ -38,8 +39,10 @@ exports.getDashboard = async (req, res) => {
         kategori: c.kategori,
         tur: c.tur,
         tedarikci: c.suppliers?.unvan || 'Belirtilmemiş',
-        baslangicTarihi: c.baslangic_tarihi,
-        bitisTarihi: c.bitis_tarihi,
+        baslangicTarihi: tarihFormatla(c.baslangic_tarihi),
+        bitisTarihi: tarihFormatla(c.bitis_tarihi),
+        rawBaslangicTarihi: c.baslangic_tarihi,
+        rawBitisTarihi: c.bitis_tarihi,
         ucret: c.ucret,
         sorumlu: c.sorumlu,
         departman: c.departman,

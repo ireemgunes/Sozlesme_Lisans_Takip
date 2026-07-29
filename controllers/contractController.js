@@ -1,8 +1,10 @@
 const { getStatusInfo } = require('../utils/statusColor');
+const { tarihFormatla } = require('../utils/dateHelpers');
 const supabase = require('../db/supabase');
 
 /**
  * DB'den gelen snake_case alanlarını view'ların beklediği camelCase'e dönüştürür.
+ * Görsel tarihler DD.MM.YYYY formatına çevrilir, ham tarihler de edit modalları için saklanır.
  */
 function mapContract(c) {
   return {
@@ -12,8 +14,10 @@ function mapContract(c) {
     tur: c.tur || 'Lisans',
     tedarikci: c.suppliers?.unvan || 'Belirtilmemiş',
     tedarikci_id: c.tedarikci_id,
-    baslangicTarihi: c.baslangic_tarihi,
-    bitisTarihi: c.bitis_tarihi,
+    baslangicTarihi: tarihFormatla(c.baslangic_tarihi),
+    bitisTarihi: tarihFormatla(c.bitis_tarihi),
+    rawBaslangicTarihi: c.baslangic_tarihi,
+    rawBitisTarihi: c.bitis_tarihi,
     ucret: c.ucret || 0,
     sorumlu: c.sorumlu || 'Belirtilmedi',
     departman: c.departman || 'Genel',
@@ -95,14 +99,14 @@ exports.getContractDetail = async (req, res) => {
     };
 
     const yenilemeGecmisi = (yenilemeRaw || []).map(r => ({
-      eskiBaslangic: r.eski_baslangic,
-      eskiBitis: r.eski_bitis,
+      eskiBaslangic: tarihFormatla(r.eski_baslangic),
+      eskiBitis: tarihFormatla(r.eski_bitis),
       ucret: r.ucret || 0,
-      yenilemeTarihi: r.yenileme_tarihi
+      yenilemeTarihi: tarihFormatla(r.yenileme_tarihi)
     }));
 
     const uyarilar = (uyarilarRaw || []).map(n => ({
-      tarih: n.tarih,
+      tarih: tarihFormatla(n.tarih),
       alici: n.alici,
       durum: n.durum
     }));

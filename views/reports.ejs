@@ -5,91 +5,172 @@
         backdrop-filter: blur(8px);
         border: 1px solid rgba(226, 232, 240, 0.8);
     }
+
+    /* PDF / BASKI TEK SAYFA TAM BOY STİLLERİ */
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 10mm 12mm 10mm 12mm;
+        }
+
+        aside, header, nav, .print-hide, .print\:hidden, #quick-action {
+            display: none !important;
+        }
+
+        html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-size: 13px !important;
+            line-height: 1.5 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+
+        main {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
+
+        .print-container {
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        h1, h2, h3, h4, h5, p, span, label, td, th, div {
+            color: #000000 !important;
+        }
+
+        .number-box, .money-box, h4, h5, td, th {
+            white-space: nowrap !important;
+            overflow: visible !important;
+        }
+
+        .print-card {
+            border: 1.5px solid #94a3b8 !important;
+            border-radius: 10px !important;
+            background: #ffffff !important;
+            padding: 20px 24px !important;
+            margin-bottom: 20px !important;
+            box-shadow: none !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .print-grid-3 {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 16px !important;
+            margin-bottom: 20px !important;
+        }
+
+        .print-grid-2 {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 20px !important;
+            margin-bottom: 20px !important;
+        }
+
+        .print-header-banner {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            border-bottom: 3px solid #00236f !important;
+            padding-bottom: 12px !important;
+            margin-bottom: 20px !important;
+        }
+
+        .print-footer-tag {
+            display: block !important;
+            text-align: center !important;
+            font-size: 11px !important;
+            color: #64748b !important;
+            border-t: 1px solid #e2e8f0 !important;
+            padding-top: 16px !important;
+            margin-top: 24px !important;
+        }
+    }
 </style>
     <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
     
     <main class="ml-64 pt-16 min-h-screen print:ml-0 print:pt-0">
         <%- include('partials/topbar', { pageTitle: 'Sistem Yönetimi', user: user }) %>
         
-        <div class="pt-8 px-8 pb-12 max-w-7xl mx-auto space-y-8">
-            <!-- Section 2: Raporlar (Reports) -->
+        <div class="pt-8 px-8 pb-12 max-w-7xl mx-auto space-y-8 print-container print:p-0 print:max-w-none print:w-full">
+            <!-- Section: Raporlar -->
             <section class="space-y-stack-md" id="reports-section">
-                <div class="flex justify-between items-end">
+                <!-- PRINT HEADER BANNER -->
+                <div class="flex justify-between items-end print-header-banner">
                     <div>
-                        <h3 class="font-display-lg text-display-lg text-primary">Finansal Raporlar</h3>
-                        <p class="text-body-base text-on-surface-variant">Yıllık maliyet analizleri ve tedarikçi bazlı harcamalar.</p>
+                        <h3 class="font-display-lg text-display-lg text-primary print:text-2xl print:font-bold">Finansal Raporlar</h3>
+                        <p class="text-body-base text-on-surface-variant print:text-sm">Yıllık maliyet analizleri ve tedarikçi bazlı harcamalar (Rapor Tarihi: <%= new Date().toLocaleDateString('tr-TR') %>)</p>
                     </div>
-                    <div class="flex gap-4 print:hidden">
-                        <button onclick="downloadCSV()" class="bg-secondary text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-secondary-container hover:text-on-secondary-container transition-all">
-                            <span class="material-symbols-outlined">download</span>
+                    <div class="flex gap-3 print-hide print:hidden">
+                        <button onclick="downloadCSV()" class="bg-secondary text-white px-5 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-secondary-container hover:text-on-secondary-container transition-all cursor-pointer text-sm">
+                            <span class="material-symbols-outlined text-base">download</span>
                             CSV İndir
                         </button>
-                        <button onclick="window.print()" class="bg-error text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-error-container hover:text-on-error transition-all shadow-lg">
-                            <span class="material-symbols-outlined">picture_as_pdf</span>
-                            PDF İndir
+                        <button onclick="window.print()" class="bg-error text-white px-5 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-error-container hover:text-on-error transition-all shadow-lg cursor-pointer text-sm">
+                            <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+                            PDF İndir / Yazdır
                         </button>
                     </div>
                 </div>
                 
                 <!-- Summary Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-gradient-to-br from-primary-container/30 to-surface border border-primary/20 rounded-2xl p-8 relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
-                        <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
-                            <span class="material-symbols-outlined text-[10rem]">payments</span>
-                        </div>
-                        <p class="text-label-lg font-bold tracking-wider uppercase text-primary mb-3">Toplam Yıllık Maliyet</p>
-                        <h4 class="text-5xl font-black text-primary">₺<%= reportData.toplamYillikMaliyet.toLocaleString('tr-TR') %></h4>
-                        <div class="mt-6 flex items-center gap-2 text-primary font-bold text-body-base bg-primary/10 w-fit px-4 py-2 rounded-lg">
-                            <span class="material-symbols-outlined">trending_up</span>
-                            <span>Önceki yıla göre %12 artış</span>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 print-grid-3">
+                    <div class="bg-gradient-to-br from-primary-container/30 to-surface border border-primary/20 rounded-2xl p-6 relative overflow-hidden group shadow-sm print-card">
+                        <p class="text-label-lg font-bold tracking-wider uppercase text-primary mb-2 print:text-xs">Toplam Yıllık Maliyet</p>
+                        <h4 class="text-4xl font-black text-primary print:text-2xl money-box">₺<%= Number(reportData.toplamYillikMaliyet).toLocaleString('tr-TR', { minimumFractionDigits: 2 }) %></h4>
+                        <div class="mt-4 flex items-center gap-2 text-primary font-bold text-body-base bg-primary/10 w-fit px-3 py-1.5 rounded-lg print:border print:border-gray-300 print:text-xs">
+                            <span class="material-symbols-outlined print-hide">trending_up</span>
+                            <span>Aktif Toplam Maliyet</span>
                         </div>
                     </div>
                     
-                    <div class="bg-gradient-to-br from-secondary-container/30 to-surface border border-secondary/20 rounded-2xl p-8 relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
-                        <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-500">
-                            <span class="material-symbols-outlined text-[10rem]">inventory</span>
-                        </div>
-                        <p class="text-label-lg font-bold tracking-wider uppercase text-secondary mb-3">Aktif Tedarikçi Sayısı</p>
-                        <h4 class="text-5xl font-black text-secondary"><%= reportData.aktifTedarikciSayisi %> Firma</h4>
-                        <div class="mt-6 flex items-center gap-2 text-secondary font-bold text-body-base bg-secondary/10 w-fit px-4 py-2 rounded-lg">
-                            <span class="material-symbols-outlined">check_circle</span>
-                            <span>Tüm belgeler güncel</span>
+                    <div class="bg-gradient-to-br from-secondary-container/30 to-surface border border-secondary/20 rounded-2xl p-6 relative overflow-hidden group shadow-sm print-card">
+                        <p class="text-label-lg font-bold tracking-wider uppercase text-secondary mb-2 print:text-xs">Aktif Tedarikçi Sayısı</p>
+                        <h4 class="text-4xl font-black text-secondary print:text-2xl number-box"><%= reportData.aktifTedarikciSayisi %> Firma</h4>
+                        <div class="mt-4 flex items-center gap-2 text-secondary font-bold text-body-base bg-secondary/10 w-fit px-3 py-1.5 rounded-lg print:border print:border-gray-300 print:text-xs">
+                            <span class="material-symbols-outlined print-hide">check_circle</span>
+                            <span>Tüm Kayıtlı Tedarikçiler</span>
                         </div>
                     </div>
                     
-                    <div class="bg-gradient-to-br from-error-container/20 to-surface border border-error/20 rounded-2xl p-8 relative overflow-hidden group shadow-sm hover:shadow-md transition-shadow">
-                        <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
-                            <span class="material-symbols-outlined text-[10rem]">history</span>
-                        </div>
-                        <p class="text-label-lg font-bold tracking-wider uppercase text-error mb-3">Biten Kontrat (30 Gün)</p>
-                        <h4 class="text-5xl font-black text-error"><%= reportData.bitenKontratSayisi %> Kontrat</h4>
-                        <div class="mt-6 flex items-center gap-2 text-error font-bold text-body-base bg-error/10 w-fit px-4 py-2 rounded-lg">
-                            <span class="material-symbols-outlined">warning</span>
-                            <span>Acil yenileme gerekiyor</span>
+                    <div class="bg-gradient-to-br from-error-container/20 to-surface border border-error/20 rounded-2xl p-6 relative overflow-hidden group shadow-sm print-card">
+                        <p class="text-label-lg font-bold tracking-wider uppercase text-error mb-2 print:text-xs">Biten Kontrat (30 Gün)</p>
+                        <h4 class="text-4xl font-black text-error print:text-2xl number-box"><%= reportData.bitenKontratSayisi %> Kontrat</h4>
+                        <div class="mt-4 flex items-center gap-2 text-error font-bold text-body-base bg-error/10 w-fit px-3 py-1.5 rounded-lg print:border print:border-gray-300 print:text-xs">
+                            <span class="material-symbols-outlined print-hide">warning</span>
+                            <span>Süresi Yaklaşan/Dolmuş</span>
                         </div>
                     </div>
                 </div>
                 
                 <!-- Detailed Analysis Charts/Tables -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 print-grid-2">
                     <!-- Cost by Type -->
-                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 shadow-sm">
-                        <h5 class="font-title-lg text-title-lg text-primary mb-8 flex items-center gap-2 font-bold">
-                            <span class="material-symbols-outlined">pie_chart</span>
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm print-card">
+                        <h5 class="font-title-lg text-title-lg text-primary mb-6 flex items-center gap-2 font-bold print:text-base">
+                            <span class="material-symbols-outlined print-hide">pie_chart</span>
                             Hizmet Tipine Göre Maliyet
                         </h5>
-                        <div class="space-y-6">
+                        <div class="space-y-5">
                             <% reportData.hizmetTipineMaliyet.forEach(function(item, index) { 
                                 const bgColors = ['bg-primary', 'bg-secondary', 'bg-tertiary', 'bg-primary-fixed-dim'];
                                 const bg = bgColors[index % bgColors.length];
                             %>
-                            <div class="space-y-2">
+                            <div class="space-y-1.5">
                                 <div class="flex justify-between text-body-base mb-1">
-                                    <span class="font-bold text-on-surface"><%= item.tip %></span>
-                                    <span class="font-bold text-on-surface-variant">₺<%= item.tutar.toLocaleString('tr-TR') %> (<%= item.yuzde %>%)</span>
+                                    <span class="font-bold text-on-surface print:text-sm"><%= item.tip %></span>
+                                    <span class="font-bold text-on-surface-variant print:text-sm money-box">₺<%= Number(item.tutar).toLocaleString('tr-TR') %> (<%= item.yuzde %>%)</span>
                                 </div>
-                                <div class="w-full bg-surface-container-low rounded-full h-3">
-                                    <div class="<%= bg %> h-3 rounded-full transition-all duration-1000" style="width: <%= item.yuzde %>%"></div>
+                                <div class="w-full bg-surface-container-low rounded-full h-3 print:border print:border-gray-300">
+                                    <div class="<%= bg %> h-3 rounded-full transition-all duration-1000 print:bg-black" style="width: <%= item.yuzde %>%"></div>
                                 </div>
                             </div>
                             <% }); %>
@@ -97,53 +178,58 @@
                     </div>
                     
                     <!-- Cost by Supplier -->
-                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-8 shadow-sm">
-                        <h5 class="font-title-lg text-title-lg text-primary mb-6 flex items-center gap-2 font-bold">
-                            <span class="material-symbols-outlined">leaderboard</span>
+                    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 shadow-sm print-card">
+                        <h5 class="font-title-lg text-title-lg text-primary mb-4 flex items-center gap-2 font-bold print:text-base">
+                            <span class="material-symbols-outlined print-hide">leaderboard</span>
                             En Yüksek Harcama Yapılan Tedarikçiler
                         </h5>
-                        <div class="overflow-hidden border-t border-outline-variant mt-4">
+                        <div class="overflow-hidden border-t border-outline-variant mt-3">
                             <% reportData.enYuksekHarcama.forEach(function(item, index) { %>
-                            <div class="flex items-center justify-between py-4 <%= index !== reportData.enYuksekHarcama.length - 1 ? 'border-b border-outline-variant' : '' %> hover:bg-surface-container-low transition-colors px-2 rounded-lg -mx-2">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-title-md border border-primary/20">
+                            <div class="flex items-center justify-between py-3.5 <%= index !== reportData.enYuksekHarcama.length - 1 ? 'border-b border-outline-variant' : '' %> px-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs border border-primary/20 print-hide">
                                         <%= item.unvan.substring(0,2).toUpperCase() %>
                                     </div>
                                     <div>
-                                        <span class="block font-bold text-body-lg text-on-surface"><%= item.unvan %></span>
-                                        <span class="block text-label-md text-on-surface-variant font-medium mt-0.5">0<%= item.sira %>. Sırada</span>
+                                        <span class="block font-bold text-body-base text-on-surface print:text-sm"><%= item.unvan %></span>
+                                        <span class="block text-xs text-on-surface-variant font-medium">#0<%= item.sira %> Sırada</span>
                                     </div>
                                 </div>
-                                <span class="font-black text-title-lg text-primary">₺<%= item.tutar.toLocaleString('tr-TR') %></span>
+                                <span class="font-black text-body-lg text-primary print:text-sm money-box">₺<%= Number(item.tutar).toLocaleString('tr-TR') %></span>
                             </div>
                             <% }); %>
                         </div>
                     </div>
                 </div>
                 
-                <!-- Decorative Asset -->
-                <div class="relative h-80 rounded-3xl overflow-hidden mt-12 shadow-xl group">
+                <!-- Decorative Asset (Hidden in Print) -->
+                <div class="relative h-64 rounded-3xl overflow-hidden mt-8 shadow-xl group print-hide print:hidden">
                     <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop');"></div>
-                    <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-transparent flex flex-col justify-end p-10">
-                        <h6 class="text-white font-display-sm text-display-sm font-bold mb-3">Veri Odaklı Kararlar</h6>
-                        <p class="text-gray-300 text-body-lg max-w-2xl leading-relaxed">Sistemimiz, geçmiş harcamalarınızı analiz ederek gelecek dönem bütçe planlamanızda %15'e varan tasarruf imkanları sunar. Tedarikçi performanslarını anlık takip edin.</p>
+                    <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-transparent flex flex-col justify-end p-8">
+                        <h6 class="text-white font-display-sm text-display-sm font-bold mb-2">Veri Odaklı Kararlar</h6>
+                        <p class="text-gray-300 text-body-base max-w-2xl leading-relaxed">Sistemimiz, geçmiş harcamalarınızı analiz ederek gelecek dönem bütçe planlamanızda tasarruf imkanları sunar. Tedarikçi performanslarını anlık takip edin.</p>
                     </div>
                 </div>
+
+                <!-- PRINT FOOTER TAG -->
+                <div class="hidden print:block print-footer-tag">
+                    Bu belge <strong>Sözleşme & Lisans Takip Sistemi</strong> tarafından otomatik üretilmiştir. (<%= new Date().toLocaleString('tr-TR') %>)
+                </div>
+
             </section>
         </div>
     </main>
     <script>
         function downloadCSV() {
-            // Basit bir CSV oluşturma (Örnek Data)
             const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
                 + "Rapor Detayı,Deger\n"
-                + "Toplam Yillik Maliyet,1450000\n"
-                + "Aktif Tedarikci Sayisi,42\n"
-                + "Biten Kontrat Sayisi,8\n";
+                + "Toplam Yillik Maliyet,<%= reportData.toplamYillikMaliyet %>\n"
+                + "Aktif Tedarikci Sayisi,<%= reportData.aktifTedarikciSayisi %>\n"
+                + "Biten Kontrat Sayisi,<%= reportData.bitenKontratSayisi %>\n";
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
-            link.setAttribute("download", "finansal_rapor.csv");
+            link.setAttribute("download", "finansal_rapor_<%= new Date().toISOString().split('T')[0] %>.csv");
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
