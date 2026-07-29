@@ -39,14 +39,14 @@
                                 <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tür</th>
                                 <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tedarikçi</th>
                                 <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Bitiş Tarihi</th>
-                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Kalan Gün</th>
+                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-center">Kalan Gün</th>
                                 <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Sorumlu</th>
-                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-right">İşlemler</th>
+                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider text-center">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
                             <% contracts.forEach(function(contract) { %>
-                            <tr class="hover:bg-surface-container-low transition-colors group <%= contract.status.label === 'Süresi Doldu' ? 'bg-error-container/5' : '' %>">
+                            <tr class="hover:bg-surface-container-low transition-colors group cursor-pointer <%= contract.status.label === 'Süresi Doldu' ? 'bg-error-container/5' : '' %>" onclick="if(!event.target.closest('form') && !event.target.closest('button')) window.location.href='/kayitlar/<%= contract.id %>'">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center">
                                         <div class="w-8 h-8 rounded <%= contract.status.bgClass %> flex items-center justify-center <%= contract.status.textClass %> mr-3">
@@ -58,13 +58,15 @@
                                 <td class="px-6 py-4"><span class="font-body-sm text-on-surface-variant"><%= contract.tur %></span></td>
                                 <td class="px-6 py-4"><span class="font-body-sm text-on-surface-variant"><%= contract.tedarikci %></span></td>
                                 <td class="px-6 py-4"><span class="font-body-sm text-on-surface-variant"><%= contract.bitisTarihi %></span></td>
-                                <td class="px-6 py-4">
-                                    <span class="px-3 py-1 <%= contract.status.bgClass %> <%= contract.status.textClass %> rounded-full font-label-md text-[11px] font-bold"><%= contract.status.kalanGun %></span>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="font-body-sm text-body-sm font-bold <%= contract.status.textClass %> inline-block text-center whitespace-nowrap">
+                                        <%= contract.status.kalanGun %> Gün
+                                    </span>
                                 </td>
                                 <td class="px-6 py-4"><span class="font-body-sm text-on-surface-variant"><%= contract.sorumlu %></span></td>
-                                <td class="px-6 py-4 text-right">
-                                    <div class="flex justify-end gap-2">
-                                        <a href="/kayitlar/<%= contract.id %>" class="p-2 text-primary hover:bg-primary-container/20 rounded-lg transition-colors inline-block" title="Detay"><span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span></a>
+                                <td class="px-6 py-4 text-center">
+                                    <div class="flex justify-center items-center gap-1">
+                                        <a href="/kayitlar/<%= contract.id %>" class="p-2 text-primary hover:bg-primary-container/20 rounded-lg transition-colors inline-block" title="Detay"><span class="material-symbols-outlined text-lg" data-icon="visibility">chevron_right</span></a>
                                         <form action="/kayitlar/<%= contract.id %>/delete" method="POST" onsubmit="return confirm('Bu sözleşmeyi silmek istediğinize emin misiniz?')" class="inline">
                                             <button type="submit" class="p-2 text-error hover:bg-error-container/20 rounded-lg transition-colors inline-block cursor-pointer" title="Sil"><span class="material-symbols-outlined text-lg" data-icon="delete">delete</span></button>
                                         </form>

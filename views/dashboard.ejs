@@ -89,9 +89,9 @@
                                 <th class="px-6 py-4">Sözleşme / Lisans Adı</th>
                                 <th class="px-6 py-4">Tedarikçi</th>
                                 <th class="px-6 py-4">Bitiş Tarihi</th>
-                                <th class="px-6 py-4">Kalan Gün</th>
-                                <th class="px-6 py-4">Durum</th>
-                                <th class="px-6 py-4 text-right">İşlemler</th>
+                                <th class="px-6 py-4 text-center">Kalan Gün</th>
+                                <th class="px-6 py-4 text-center">Durum</th>
+                                <th class="px-6 py-4 text-center">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
@@ -110,12 +110,18 @@
                                 </td>
                                 <td class="px-6 py-4 text-body-sm"><%= contract.tedarikci %></td>
                                 <td class="px-6 py-4 text-body-sm"><%= contract.bitisTarihi %></td>
-                                <td class="px-6 py-4 text-body-sm font-bold <%= contract.status.textClass %>"><%= contract.status.kalanGun %></td>
-                                <td class="px-6 py-4">
-                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold <%= contract.status.bgClass %> <%= contract.status.textClass %> uppercase"><%= contract.status.label %></span>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="font-body-sm text-body-sm font-bold <%= contract.status.textClass %> inline-block text-center whitespace-nowrap">
+                                        <%= contract.status.kalanGun %> Gün
+                                    </span>
                                 </td>
-                                <td class="px-6 py-4 text-right">
-                                    <a href="/kayitlar/<%= contract.id %>" class="material-symbols-outlined text-on-surface-variant hover:text-primary">chevron_right</a>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold <%= contract.status.bgClass %> <%= contract.status.textClass %> uppercase text-center inline-block min-w-[95px]"><%= contract.status.label %></span>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <a href="/kayitlar/<%= contract.id %>" class="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-primary/10 text-on-surface-variant hover:text-primary transition-all active:scale-90 mx-auto" title="Detayı Gör">
+                                        <span class="material-symbols-outlined text-[24px]">chevron_right</span>
+                                    </a>
                                 </td>
                             </tr>
                             <% }); %>
