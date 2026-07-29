@@ -14,11 +14,13 @@
                     </div>
                 </div>
                 <div class="flex gap-4 items-center">
-                    <select id="turFilter" onchange="filterTable()" class="bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
+                    <select id="turFilter" onchange="filterTable()" class="bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[170px] cursor-pointer">
                         <option value="">Tüm Türler</option>
                         <option value="Lisans">Lisans</option>
                         <option value="Bakım">Bakım</option>
-                        <option value="SSL">SSL</option>
+                        <option value="SSL">SSL Sertifikası</option>
+                        <option value="Hizmet">Hizmet Sözleşmesi</option>
+                        <option value="Diğer">Diğer</option>
                     </select>
                     <button onclick="openNewRecordModal()" class="bg-primary text-on-primary px-5 py-2 rounded-lg font-label-md flex items-center hover:bg-primary-container transition-all shadow-md cursor-pointer">
                         <span class="material-symbols-outlined mr-2 text-sm" data-icon="add">add</span>

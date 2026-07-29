@@ -118,35 +118,53 @@ async function seed() {
   // ─────────────────────────────────────────────
   // 4. YENİLEME GEÇMİŞİ
   // ─────────────────────────────────────────────
-  console.log('\n🔄 Yenileme geçmişi ekleniyor...');
+  // 4. YENİLEME GEÇMİŞİ & BİLDİRİM LOGLARI
+  // ─────────────────────────────────────────────
+  console.log('\n🔄 Yenileme geçmişi ve bildirim logları ekleniyor...');
 
-  const sslContract = insertedContracts[0]; // SSL Sertifikası
-  if (sslContract) {
-    const { error: renewalError } = await supabase
-      .from('renewal_history')
-      .insert([
-        { contract_id: sslContract.id, eski_baslangic: daysFromNow(-730), eski_bitis: daysFromNow(-365), ucret: 1100, yenileme_tarihi: daysFromNow(-370) },
-        { contract_id: sslContract.id, eski_baslangic: daysFromNow(-1095), eski_bitis: daysFromNow(-730), ucret: 1000, yenileme_tarihi: daysFromNow(-735) }
-      ]);
-    if (renewalError) console.error('  ❌', renewalError.message);
-    else              console.log('  ✅ 2 yenileme kaydı eklendi');
+  const renewalsToInsert = [];
+  const notificationsToInsert = [];
+
+  for (const c of insertedContracts) {
+    const baseFee = parseFloat(c.ucret) || 5000;
+    const emailName = c.sorumlu ? c.sorumlu.toLowerCase().replace(/\s+/g, '.').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c') + '@sirket.com' : 'it@sirket.com';
+
+    renewalsToInsert.push({
+      contract_id: c.id,
+      eski_baslangic: daysFromNow(-730),
+      eski_bitis: daysFromNow(-365),
+      ucret: Math.round(baseFee * 0.85),
+      yenileme_tarihi: daysFromNow(-370)
+    });
+    renewalsToInsert.push({
+      contract_id: c.id,
+      eski_baslangic: daysFromNow(-1095),
+      eski_bitis: daysFromNow(-730),
+      ucret: Math.round(baseFee * 0.75),
+      yenileme_tarihi: daysFromNow(-735)
+    });
+
+    notificationsToInsert.push({
+      contract_id: c.id,
+      tarih: daysFromNow(-30),
+      alici: emailName,
+      durum: 'Gönderildi'
+    });
+    notificationsToInsert.push({
+      contract_id: c.id,
+      tarih: daysFromNow(-7),
+      alici: 'it@sirket.com',
+      durum: 'Gönderildi'
+    });
   }
 
-  // ─────────────────────────────────────────────
-  // 5. BİLDİRİM LOGLARI
-  // ─────────────────────────────────────────────
-  console.log('\n🔔 Bildirim logları ekleniyor...');
+  const { error: renewalError } = await supabase.from('renewal_history').insert(renewalsToInsert);
+  if (renewalError) console.error('  ❌ Yenileme geçmişi eklenemedi:', renewalError.message);
+  else console.log(`  ✅ ${renewalsToInsert.length} yenileme geçmişi kaydı eklendi`);
 
-  if (sslContract) {
-    const { error: notifError } = await supabase
-      .from('notification_logs')
-      .insert([
-        { contract_id: sslContract.id, tarih: daysFromNow(-10), alici: 'it@sirket.com', durum: 'Gönderildi' },
-        { contract_id: sslContract.id, tarih: daysFromNow(-2),  alici: 'it@sirket.com', durum: 'Gönderildi' }
-      ]);
-    if (notifError) console.error('  ❌', notifError.message);
-    else            console.log('  ✅ 2 bildirim logu eklendi');
-  }
+  const { error: notifError } = await supabase.from('notification_logs').insert(notificationsToInsert);
+  if (notifError) console.error('  ❌ Bildirim logları eklenemedi:', notifError.message);
+  else console.log(`  ✅ ${notificationsToInsert.length} bildirim logu eklendi`);
 
   // ─────────────────────────────────────────────
   // ÖZET

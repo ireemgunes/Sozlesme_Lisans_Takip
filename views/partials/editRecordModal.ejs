@@ -23,7 +23,8 @@
                     <select class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_turu" name="turu">
                         <option value="Lisans" <%= typeof contract !== 'undefined' && contract.tur === 'Lisans' ? 'selected' : '' %>>Lisans</option>
                         <option value="Bakım" <%= typeof contract !== 'undefined' && contract.tur === 'Bakım' ? 'selected' : '' %>>Bakım</option>
-                        <option value="SSL" <%= typeof contract !== 'undefined' && contract.tur === 'SSL' ? 'selected' : '' %>>SSL</option>
+                        <option value="SSL Sertifikası" <%= typeof contract !== 'undefined' && (contract.tur === 'SSL' || contract.tur === 'SSL Sertifikası') ? 'selected' : '' %>>SSL Sertifikası</option>
+                        <option value="Hizmet Sözleşmesi" <%= typeof contract !== 'undefined' && (contract.tur === 'Hizmet' || contract.tur === 'Hizmet Sözleşmesi') ? 'selected' : '' %>>Hizmet Sözleşmesi</option>
                         <option value="Diğer" <%= typeof contract !== 'undefined' && contract.tur === 'Diğer' ? 'selected' : '' %>>Diğer</option>
                     </select>
                 </div>
