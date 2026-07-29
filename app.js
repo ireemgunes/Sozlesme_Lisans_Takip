@@ -27,6 +27,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/resimler', express.static(path.join(__dirname, 'resimler')));
 
 const routes = require('./routes');
 app.use('/', routes);
