@@ -11,12 +11,15 @@
             
             <!-- Ayarlar Dropdown -->
             <div class="relative group/settings">
-                <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer" data-icon="settings">settings</button>
-                <div class="absolute right-0 mt-2 w-48 bg-surface border border-outline-variant rounded-xl shadow-lg opacity-0 invisible group-hover/settings:opacity-100 group-hover/settings:visible transition-all duration-200 z-50">
+                <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer" data-icon="settings" title="Ayarlar">settings</button>
+                <div class="absolute right-0 mt-2 w-52 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg opacity-0 invisible group-hover/settings:opacity-100 group-hover/settings:visible transition-all duration-200 z-50">
                     <div class="p-2">
-                        <button class="w-full text-left px-4 py-2 text-body-sm hover:bg-surface-container rounded-lg flex items-center gap-2">
-                            <span class="material-symbols-outlined text-sm">dark_mode</span>
-                            Dark Mod
+                        <button id="darkModeToggleBtn" onclick="toggleDarkMode()" class="w-full text-left px-3 py-2 text-body-sm hover:bg-surface-container rounded-lg flex items-center justify-between transition-colors cursor-pointer">
+                            <div class="flex items-center gap-2.5">
+                                <span id="darkModeIcon" class="material-symbols-outlined text-base text-primary">dark_mode</span>
+                                <span id="darkModeLabel" class="font-medium text-on-surface">Koyu Mod</span>
+                            </div>
+                            <span id="darkModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase">Kapalı</span>
                         </button>
                     </div>
                 </div>
@@ -28,3 +31,44 @@
         </div>
     </div>
 </header>
+
+<script>
+    function updateDarkModeUI() {
+        var isDark = document.documentElement.classList.contains('dark');
+        var label = document.getElementById('darkModeLabel');
+        var icon = document.getElementById('darkModeIcon');
+        var badge = document.getElementById('darkModeBadge');
+        
+        if (label && icon && badge) {
+            if (isDark) {
+                label.textContent = 'Koyu Mod';
+                icon.textContent = 'light_mode';
+                badge.textContent = 'Açık';
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary uppercase';
+            } else {
+                label.textContent = 'Koyu Mod';
+                icon.textContent = 'dark_mode';
+                badge.textContent = 'Kapalı';
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase';
+            }
+        }
+    }
+
+    function toggleDarkMode() {
+        var isDark = document.documentElement.classList.contains('dark');
+        if (isDark) {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+        updateDarkModeUI();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateDarkModeUI);
+    } else {
+        updateDarkModeUI();
+    }
+</script>

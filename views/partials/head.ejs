@@ -1,9 +1,21 @@
 <!DOCTYPE html>
-<html lang="tr" class="light">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
+    <script>
+        (function() {
+            try {
+                var theme = localStorage.getItem('theme');
+                if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
@@ -16,50 +28,50 @@
                         "on-tertiary-fixed-variant": "#773205",
                         "on-secondary-fixed-variant": "#38485d",
                         "on-primary-fixed": "#00164e",
-                        "surface-container-high": "#e6e8ea",
-                        "surface-bright": "#f7f9fb",
-                        "error": "#ba1a1a",
-                        "tertiary": "#4b1c00",
-                        "tertiary-fixed": "#ffdbcb",
+                        "surface-container-high": "var(--bg-surface-high)",
+                        "surface-bright": "var(--bg-surface-bright)",
+                        "error": "var(--color-error)",
+                        "tertiary": "var(--color-tertiary)",
+                        "tertiary-fixed": "var(--color-tertiary-fixed)",
                         "on-tertiary": "#ffffff",
                         "secondary-fixed-dim": "#b7c8e1",
-                        "secondary": "#505f76",
-                        "primary": "#00236f",
-                        "on-background": "#191c1e",
-                        "inverse-on-surface": "#eff1f3",
-                        "on-primary-container": "#90a8ff",
-                        "tertiary-container": "#6e2c00",
+                        "secondary": "var(--color-secondary)",
+                        "primary": "var(--color-primary)",
+                        "on-background": "var(--text-on-background)",
+                        "inverse-on-surface": "var(--text-inverse-on-surface)",
+                        "on-primary-container": "var(--text-on-primary-container)",
+                        "tertiary-container": "var(--color-tertiary-container)",
                         "on-tertiary-fixed": "#341100",
-                        "on-primary": "#ffffff",
+                        "on-primary": "var(--text-on-primary)",
                         "on-tertiary-container": "#f39461",
                         "on-secondary": "#ffffff",
-                        "on-secondary-container": "#54647a",
-                        "background": "#f7f9fb",
+                        "on-secondary-container": "var(--text-on-secondary-container)",
+                        "background": "var(--bg-background)",
                         "surface-tint": "#4059aa",
                         "primary-fixed-dim": "#b6c4ff",
-                        "surface-container-low": "#f2f4f6",
-                        "on-surface": "#191c1e",
-                        "primary-container": "#1e3a8a",
+                        "surface-container-low": "var(--bg-surface-low)",
+                        "on-surface": "var(--text-on-surface)",
+                        "primary-container": "var(--color-primary-container)",
                         "on-primary-fixed-variant": "#264191",
-                        "error-container": "#ffdad6",
-                        "secondary-container": "#d0e1fb",
+                        "error-container": "var(--color-error-container)",
+                        "secondary-container": "var(--color-secondary-container)",
                         "secondary-fixed": "#d3e4fe",
-                        "surface-dim": "#d8dadc",
-                        "inverse-primary": "#b6c4ff",
-                        "outline-variant": "#c5c5d3",
-                        "outline": "#757682",
-                        "on-surface-variant": "#444651",
+                        "surface-dim": "var(--bg-surface-dim)",
+                        "inverse-primary": "var(--color-inverse-primary)",
+                        "outline-variant": "var(--border-outline-variant)",
+                        "outline": "var(--border-outline)",
+                        "on-surface-variant": "var(--text-on-surface-variant)",
                         "on-error-container": "#93000a",
-                        "surface-container": "#eceef0",
-                        "surface-container-highest": "#e0e3e5",
-                        "surface": "#f7f9fb",
+                        "surface-container": "var(--bg-surface-container)",
+                        "surface-container-highest": "var(--bg-surface-highest)",
+                        "surface": "var(--bg-surface)",
                         "on-error": "#ffffff",
                         "tertiary-fixed-dim": "#ffb691",
                         "primary-fixed": "#dce1ff",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-variant": "#e0e3e5",
+                        "surface-container-lowest": "var(--bg-surface-lowest)",
+                        "surface-variant": "var(--bg-surface-variant)",
                         "on-secondary-fixed": "#0b1c30",
-                        "inverse-surface": "#2d3133"
+                        "inverse-surface": "var(--bg-inverse-surface)"
                     },
                     "borderRadius": {
                         "DEFAULT": "0.125rem",
