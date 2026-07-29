@@ -1,26 +1,26 @@
 <%- include('partials/head', { title: 'Kontrat Takip - Kayıtlar' }) %>
     <%- include('partials/sidebar', { currentPage: currentPage, user: user }) %>
     
-    <main class="ml-64 pt-16 flex flex-col h-screen">
+    <main class="ml-64 pt-16 flex flex-col min-h-screen relative">
         <%- include('partials/topbar', { pageTitle: 'Kayıt Listesi', user: user }) %>
         
         <!-- Filter Bar -->
-        <section class="p-6 bg-surface-container-low shrink-0">
+        <section class="p-6 bg-surface-container-low shrink-0 mt-4">
             <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant flex flex-wrap gap-4 items-center justify-between">
                 <div class="flex flex-1 min-w-[240px] relative items-center gap-4">
                     <div class="relative flex-1">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
-                        <input id="searchInput" onkeyup="filterTable()" class="w-full pl-10 pr-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-body-sm text-body-sm transition-all" placeholder="Kontrat veya Kayıt Ara..." type="text"/>
+                        <input id="searchInput" onkeyup="filterTable()" class="w-full pl-10 pr-4 py-2 bg-surface text-on-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-body-sm text-body-sm transition-all" placeholder="Kontrat veya Kayıt Ara..." type="text"/>
                     </div>
                 </div>
                 <div class="flex gap-4 items-center">
-                    <select id="turFilter" onchange="filterTable()" class="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
+                    <select id="turFilter" onchange="filterTable()" class="bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
                         <option value="">Tüm Türler</option>
                         <option value="Lisans">Lisans</option>
                         <option value="Bakım">Bakım</option>
                         <option value="SSL">SSL</option>
                     </select>
-                    <button onclick="openNewRecordModal()" class="bg-primary text-on-primary px-5 py-2 rounded-lg font-label-md flex items-center hover:bg-primary-container transition-all shadow-md">
+                    <button onclick="openNewRecordModal()" class="bg-primary text-on-primary px-5 py-2 rounded-lg font-label-md flex items-center hover:bg-primary-container transition-all shadow-md cursor-pointer">
                         <span class="material-symbols-outlined mr-2 text-sm" data-icon="add">add</span>
                         Yeni Kayıt Ekle
                     </button>
@@ -87,6 +87,14 @@
                 </div>
             </div>
         </section>
+
+        <!-- Floating Quick Action Button -->
+        <div class="fixed bottom-8 right-8 z-50">
+            <button onclick="openNewRecordModal()" class="w-14 h-14 bg-primary text-white rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group cursor-pointer">
+                <span class="material-symbols-outlined group-hover:rotate-90 transition-transform">add</span>
+                <span class="absolute right-full mr-4 bg-inverse-surface text-white px-3 py-1.5 rounded text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Hızlı Ekle</span>
+            </button>
+        </div>
     </main>
 
     <%- include('partials/newRecordModal', { suppliers: suppliers }) %>
