@@ -1,8 +1,5 @@
-const MOCK_USERS = [
-  { id: 1, username: 'admin', password: 'admin123', fullName: 'Ahmet Yılmaz', role: 'yonetici' },
-  { id: 2, username: 'operator', password: 'op123', fullName: 'Selin Aktaş', role: 'operator' },
-  { id: 3, username: 'viewer', password: 'view123', fullName: 'Caner Demir', role: 'goruntuleyen' }
-];
+const bcrypt = require('bcryptjs');
+const supabase = require('../db/supabase');
 
 exports.getLoginPage = (req, res) => {
   if (req.session && req.session.user) {
@@ -11,19 +8,44 @@ exports.getLoginPage = (req, res) => {
   res.render('login', { error: null });
 };
 
-exports.postLogin = (req, res) => {
+exports.postLogin = async (req, res) => {
   const { username, password, remember } = req.body;
-  const user = MOCK_USERS.find(u => u.username === username && u.password === password);
-  if (user) {
-    if (remember) {
-      req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 Gün
-    } else {
-      req.session.cookie.maxAge = 24 * 60 * 60 * 1000; // 1 Gün
+
+  try {
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('username', username)
+      .single();
+
+    if (error || !user) {
+      return res.render('login', { error: 'Kullanıcı adı veya şifre hatalı.' });
     }
-    req.session.user = { id: user.id, username: user.username, fullName: user.fullName, role: user.role };
+
+    const isValid = await bcrypt.compare(password, user.password_hash);
+
+    if (!isValid) {
+      return res.render('login', { error: 'Kullanıcı adı veya şifre hatalı.' });
+    }
+
+    if (remember) {
+      req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000; // 30 gün
+    } else {
+      req.session.cookie.maxAge = 24 * 60 * 60 * 1000; // 1 gün
+    }
+
+    req.session.user = {
+      id: user.id,
+      username: user.username,
+      fullName: user.full_name,
+      role: user.role
+    };
+
     return res.redirect('/');
+  } catch (err) {
+    console.error('Login hatası:', err);
+    res.render('login', { error: 'Bir hata oluştu. Lütfen tekrar deneyin.' });
   }
-  res.render('login', { error: 'Kullanıcı adı veya şifre hatalı.' });
 };
 
 exports.logout = (req, res) => {

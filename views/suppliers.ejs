@@ -1,4 +1,4 @@
-<%- include('partials/head', { title: 'Kontrat Takip - Tedarikçiler ve Raporlar' }) %>
+<%- include('partials/head', { title: 'Kontrat Takip - Tedarikçiler' }) %>
 <style>
     .glass-card {
         background: rgba(255, 255, 255, 0.8);
@@ -57,17 +57,22 @@
                                         <span class="text-body-sm text-on-surface-variant truncate max-w-[150px] block"><%= supplier.notlar %></span>
                                     </td>
                                     <td class="px-6 py-4 text-right">
-                                        <button class="text-primary hover:bg-primary-fixed p-2 rounded transition-colors material-symbols-outlined" onclick="openEditSupplierModal()">edit</button>
-                                        <button class="text-error hover:bg-error-container p-2 rounded transition-colors material-symbols-outlined" onclick="openDeleteSupplierModal()">delete</button>
+                                        <form action="/tedarikciler/<%= supplier.id %>/delete" method="POST" onsubmit="return confirm('Bu tedarikçiyi silmek istediğinize emin misiniz?')" class="inline">
+                                            <button type="submit" class="text-error hover:bg-error-container p-2 rounded transition-colors material-symbols-outlined" title="Sil">delete</button>
+                                        </form>
                                     </td>
                                 </tr>
                                 <% }); %>
+                                <% if (suppliers.length === 0) { %>
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-on-surface-variant">Henüz kayıtlı tedarikçi bulunmamaktadır.</td>
+                                </tr>
+                                <% } %>
                             </tbody>
                         </table>
                     </div>
                 </div>
             </section>
-            
         </div>
     </main>
 
@@ -86,22 +91,22 @@
             <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
                 <form class="space-y-4" id="newSupplierForm" action="/tedarikciler" method="POST">
                     <div>
-                        <label class="block font-body-sm font-semibold text-on-surface mb-1" for="unvan">Unvan</label>
-                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="unvan" name="unvan" placeholder="Örn: Microsoft Türkiye" required="" type="text"/>
+                        <label class="block font-body-sm font-semibold text-on-surface mb-1" for="unvan">Unvan *</label>
+                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="unvan" name="unvan" placeholder="Örn: Microsoft Türkiye" required type="text"/>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-body-sm font-semibold text-on-surface mb-1" for="ilgiliKisi">İlgili Kişi</label>
-                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="ilgiliKisi" name="ilgiliKisi" placeholder="Örn: Ahmet Yılmaz" required="" type="text"/>
+                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="ilgiliKisi" name="ilgiliKisi" placeholder="Örn: Ahmet Yılmaz" type="text"/>
                         </div>
                         <div>
                             <label class="block font-body-sm font-semibold text-on-surface mb-1" for="telefon">Telefon</label>
-                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="telefon" name="telefon" placeholder="0555 555 5555" required="" type="text"/>
+                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="telefon" name="telefon" placeholder="0555 555 5555" type="text"/>
                         </div>
                     </div>
                     <div>
                         <label class="block font-body-sm font-semibold text-on-surface mb-1" for="eposta">E-posta</label>
-                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="eposta" name="eposta" placeholder="ornek@sirket.com" required="" type="email"/>
+                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="eposta" name="eposta" placeholder="ornek@sirket.com" type="email"/>
                     </div>
                     <div>
                         <label class="block font-body-sm font-semibold text-on-surface mb-1" for="notlar">Notlar</label>
@@ -116,68 +121,6 @@
         </div>
     </div>
 
-    <!-- Edit Supplier Modal -->
-    <div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-primary/20 flex items-center justify-center p-4" id="editSupplierModal">
-        <div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300 max-h-[90vh] flex flex-col">
-            <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright shrink-0">
-                <div>
-                    <h3 class="font-title-lg text-title-lg text-primary font-bold">Tedarikçi Düzenle</h3>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant">Tedarikçi bilgilerini güncelleyin.</p>
-                </div>
-                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors" onclick="closeEditSupplierModal()">
-                    <span class="material-symbols-outlined" data-icon="close">close</span>
-                </button>
-            </div>
-            <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
-                <form class="space-y-4" id="editSupplierForm" action="/tedarikciler" method="POST">
-                    <div>
-                        <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_unvan">Unvan</label>
-                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_unvan" name="unvan" required="" type="text" value="Mevcut Tedarikçi"/>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_ilgiliKisi">İlgili Kişi</label>
-                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_ilgiliKisi" name="ilgiliKisi" required="" type="text" value="Yetkili Kişi"/>
-                        </div>
-                        <div>
-                            <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_telefon">Telefon</label>
-                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_telefon" name="telefon" required="" type="text" value="0555 123 4567"/>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_eposta">E-posta</label>
-                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_eposta" name="eposta" required="" type="email" value="ornek@sirket.com"/>
-                    </div>
-                    <div>
-                        <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_notlar">Notlar</label>
-                        <textarea class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none custom-scrollbar" id="edit_notlar" name="notlar" rows="3">Mevcut notlar...</textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant shrink-0">
-                <button class="px-6 py-2.5 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors" onclick="closeEditSupplierModal()">Vazgeç</button>
-                <button class="px-6 py-2.5 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all" onclick="document.getElementById('editSupplierForm').submit()">Güncelle</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Delete Confirm Modal -->
-    <div class="hidden fixed inset-0 z-[110] backdrop-blur-sm bg-error/20 flex items-center justify-center p-4" id="deleteSupplierModal">
-        <div class="bg-surface-container-lowest w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
-            <div class="p-6 flex flex-col items-center text-center">
-                <div class="w-16 h-16 rounded-full bg-error-container text-error flex items-center justify-center mb-4">
-                    <span class="material-symbols-outlined text-[32px]">warning</span>
-                </div>
-                <h3 class="font-headline-md text-headline-md text-on-surface font-bold mb-2">Silme Onayı</h3>
-                <p class="font-body-base text-body-base text-on-surface-variant">Bu tedarikçiyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
-            </div>
-            <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant">
-                <button class="flex-1 py-2.5 rounded-xl font-bold border border-outline text-on-surface hover:bg-surface-container transition-colors" onclick="closeDeleteSupplierModal()">İptal</button>
-                <button class="flex-1 py-2.5 rounded-xl font-bold bg-error text-on-error shadow-lg shadow-error/20 active:scale-95 transition-all" onclick="document.getElementById('editSupplierForm').submit()">Evet, Sil</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         function openNewSupplierModal() {
             const modal = document.getElementById('newSupplierModal');
@@ -185,22 +128,6 @@
         }
         function closeNewSupplierModal() {
             const modal = document.getElementById('newSupplierModal');
-            if(modal) { modal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
-        }
-        function openEditSupplierModal() {
-            const modal = document.getElementById('editSupplierModal');
-            if(modal) { modal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); }
-        }
-        function closeEditSupplierModal() {
-            const modal = document.getElementById('editSupplierModal');
-            if(modal) { modal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
-        }
-        function openDeleteSupplierModal() {
-            const modal = document.getElementById('deleteSupplierModal');
-            if(modal) { modal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); }
-        }
-        function closeDeleteSupplierModal() {
-            const modal = document.getElementById('deleteSupplierModal');
             if(modal) { modal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
         }
     </script>

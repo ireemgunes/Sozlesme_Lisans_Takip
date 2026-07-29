@@ -8,9 +8,15 @@
         <!-- Canvas -->
         <div class="pt-24 px-8 pb-12 max-w-container-max mx-auto">
             <!-- Dashboard Intro -->
-            <div class="mb-10">
-                <h1 class="font-display-lg text-display-lg text-on-surface mb-2">Genel Durum Özeti</h1>
-                <p class="font-body-base text-body-base text-on-surface-variant max-w-2xl">Organizasyon genelindeki yazılım lisansları, sertifikalar ve bakım anlaşmalarının anlık takibi.</p>
+            <div class="mb-10 flex justify-between items-end">
+                <div>
+                    <h1 class="font-display-lg text-display-lg text-on-surface mb-2">Genel Durum Özeti</h1>
+                    <p class="font-body-base text-body-base text-on-surface-variant max-w-2xl">Organizasyon genelindeki yazılım lisansları, sertifikalar ve bakım anlaşmalarının anlık takibi.</p>
+                </div>
+                <button onclick="openNewRecordModal()" class="bg-primary text-on-primary px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-container transition-all shadow-lg">
+                    <span class="material-symbols-outlined text-sm">add</span>
+                    Yeni Sözleşme Ekle
+                </button>
             </div>
             
             <!-- Stat Cards Bento Grid -->
@@ -119,4 +125,6 @@
             </section>
         </div>
     </main>
+
+    <%- include('partials/newRecordModal', { suppliers: suppliers }) %>
 <%- include('partials/footer') %>

@@ -6,33 +6,23 @@
         
         <!-- Filter Bar -->
         <section class="p-6 bg-surface-container-low shrink-0">
-            <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant flex flex-wrap gap-4 items-center">
-                <div class="flex-1 min-w-[240px] relative">
-                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
-                    <input class="w-full pl-10 pr-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-body-sm text-body-sm transition-all" placeholder="Kontrat veya Kayıt Ara..." type="text"/>
+            <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant flex flex-wrap gap-4 items-center justify-between">
+                <div class="flex flex-1 min-w-[240px] relative items-center gap-4">
+                    <div class="relative flex-1">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+                        <input id="searchInput" onkeyup="filterTable()" class="w-full pl-10 pr-4 py-2 bg-surface rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-transparent outline-none font-body-sm text-body-sm transition-all" placeholder="Kontrat veya Kayıt Ara..." type="text"/>
+                    </div>
                 </div>
-                <div class="flex gap-4">
-                    <select class="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
-                        <option selected="">Tüm Türler</option>
-                        <option>Lisans</option>
-                        <option>Bakım</option>
-                        <option>SSL</option>
+                <div class="flex gap-4 items-center">
+                    <select id="turFilter" onchange="filterTable()" class="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
+                        <option value="">Tüm Türler</option>
+                        <option value="Lisans">Lisans</option>
+                        <option value="Bakım">Bakım</option>
+                        <option value="SSL">SSL</option>
                     </select>
-                    <select class="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
-                        <option selected="">Tüm Durumlar</option>
-                        <option>Aktif</option>
-                        <option>Yaklaşıyor</option>
-                        <option>Bitti</option>
-                    </select>
-                    <select class="bg-surface border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface-variant focus:ring-2 focus:ring-primary outline-none min-w-[140px]">
-                        <option selected="">Tedarikçiler</option>
-                        <option>Microsoft</option>
-                        <option>Oracle</option>
-                        <option>Google Cloud</option>
-                    </select>
-                    <button class="bg-secondary-container text-on-secondary-container px-4 py-2 rounded-lg font-label-md flex items-center hover:bg-secondary-fixed transition-colors">
-                        <span class="material-symbols-outlined mr-2 text-sm" data-icon="filter_list">filter_list</span>
-                        Filtrele
+                    <button onclick="openNewRecordModal()" class="bg-primary text-on-primary px-5 py-2 rounded-lg font-label-md flex items-center hover:bg-primary-container transition-all shadow-md">
+                        <span class="material-symbols-outlined mr-2 text-sm" data-icon="add">add</span>
+                        Yeni Kayıt Ekle
                     </button>
                 </div>
             </div>
@@ -42,7 +32,7 @@
         <section class="flex-1 px-6 pb-6 flex flex-col min-h-0">
             <div class="bg-surface-container-lowest flex-1 min-h-0 rounded-xl border border-outline-variant shadow-sm flex flex-col">
                 <div class="overflow-x-auto overflow-y-auto custom-scrollbar flex-1">
-                    <table class="w-full text-left border-collapse min-w-[1000px]">
+                    <table class="w-full text-left border-collapse min-w-[1000px]" id="contractsTable">
                         <thead class="sticky top-0 bg-surface-container-low z-10">
                             <tr>
                                 <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Ad</th>
@@ -75,116 +65,49 @@
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex justify-end gap-2">
                                         <a href="/kayitlar/<%= contract.id %>" class="p-2 text-primary hover:bg-primary-container/20 rounded-lg transition-colors inline-block" title="Detay"><span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span></a>
-                                        <button onclick="openEditRecordModal()" class="p-2 text-outline hover:bg-surface-container rounded-lg transition-colors inline-block cursor-pointer" title="Düzenle"><span class="material-symbols-outlined text-lg" data-icon="edit">edit</span></button>
-                                        <button class="p-2 text-tertiary-container hover:bg-tertiary-fixed rounded-lg transition-colors" onclick="openRenewModal('<%= contract.ad %>')" title="Yenile"><span class="material-symbols-outlined text-lg" data-icon="sync">sync</span></button>
+                                        <form action="/kayitlar/<%= contract.id %>/delete" method="POST" onsubmit="return confirm('Bu sözleşmeyi silmek istediğinize emin misiniz?')" class="inline">
+                                            <button type="submit" class="p-2 text-error hover:bg-error-container/20 rounded-lg transition-colors inline-block cursor-pointer" title="Sil"><span class="material-symbols-outlined text-lg" data-icon="delete">delete</span></button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
                             <% }); %>
+                            <% if (contracts.length === 0) { %>
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-on-surface-variant">Henüz kayıtlı sözleşme bulunmamaktadır.</td>
+                            </tr>
+                            <% } %>
                         </tbody>
                     </table>
                 </div>
                 
                 <!-- Pagination -->
                 <div class="px-6 py-4 border-t border-outline-variant flex justify-between items-center bg-surface-container-low shrink-0">
-                    <p class="font-body-sm text-body-sm text-on-surface-variant">Toplam <%= contracts.length %> kayıttan 1-<%= contracts.length %> arası gösteriliyor</p>
-                    <div class="flex items-center gap-2">
-                        <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span></button>
-                        <button class="w-8 h-8 flex items-center justify-center rounded bg-primary text-on-primary font-bold text-xs">1</button>
-                        <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span></button>
-                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">Toplam <%= contracts.length %> kayıt gösteriliyor</p>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Renew Modal -->
-    <div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-primary/20 flex items-center justify-center p-4" id="renewModal">
-        <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
-            <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright">
-                <div>
-                    <h3 class="font-title-lg text-title-lg text-primary font-bold">Kontrat Yenileme</h3>
-                    <p class="font-body-sm text-body-sm text-on-surface-variant" id="modalContractName">Kontrat Adı</p>
-                </div>
-                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors" onclick="closeRenewModal()">
-                    <span class="material-symbols-outlined" data-icon="close">close</span>
-                </button>
-            </div>
-            <div class="p-8 space-y-6">
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="space-y-2">
-                        <label class="font-body-sm font-semibold text-on-surface">Yeni Başlangıç Tarihi</label>
-                        <div class="relative">
-                            <input class="w-full pl-4 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" type="date"/>
-                        </div>
-                    </div>
-                    <div class="space-y-2">
-                        <label class="font-body-sm font-semibold text-on-surface">Yeni Bitiş Tarihi</label>
-                        <div class="relative">
-                            <input class="w-full pl-4 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" type="date"/>
-                        </div>
-                    </div>
-                </div>
-                <div class="space-y-2">
-                    <label class="font-body-sm font-semibold text-on-surface">Yenileme Ücreti (TL)</label>
-                    <div class="relative">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-outline">₺</span>
-                        <input class="w-full pl-8 pr-4 py-3 bg-surface border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary outline-none font-body-sm" placeholder="0,00" type="number"/>
-                    </div>
-                </div>
-                <div class="p-4 bg-primary-container/10 rounded-xl border border-primary/20 flex items-start gap-4">
-                    <span class="material-symbols-outlined text-primary" data-icon="info">info</span>
-                    <p class="font-body-sm text-body-sm text-primary-container leading-relaxed">Yenileme işlemi onaylandığında mevcut kayıt güncellenecek ve işlem geçmişine bir "Yenileme" kaydı eklenecektir.</p>
-                </div>
-            </div>
-            <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant">
-                <button class="px-6 py-3 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors" onclick="closeRenewModal()">Vazgeç</button>
-                <button class="px-6 py-3 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all" onclick="confirmRenew()">Kontratı Yenile</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Success Toast (Interaction Feedback) -->
-    <div class="fixed bottom-8 right-8 bg-inverse-surface text-inverse-on-surface px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 translate-y-24 opacity-0 transition-all duration-500 z-[110]" id="toast">
-        <span class="material-symbols-outlined text-green-400" data-icon="check_circle">check_circle</span>
-        <span class="font-body-base">Kontrat başarıyla yenilendi!</span>
-    </div>
+    <%- include('partials/newRecordModal', { suppliers: suppliers }) %>
 
     <script>
-        function openRenewModal(contractName) {
-            document.getElementById('modalContractName').innerText = contractName;
-            const modal = document.getElementById('renewModal');
-            modal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
+        function filterTable() {
+            var searchVal = document.getElementById('searchInput').value.toLowerCase();
+            var turVal = document.getElementById('turFilter').value.toLowerCase();
+            var rows = document.querySelectorAll('#contractsTable tbody tr');
+
+            rows.forEach(function(row) {
+                var text = row.innerText.toLowerCase();
+                var matchesSearch = text.includes(searchVal);
+                var matchesTur = !turVal || text.includes(turVal);
+
+                if (matchesSearch && matchesTur) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
         }
-
-        function closeRenewModal() {
-            const modal = document.getElementById('renewModal');
-            modal.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-        }
-
-        function confirmRenew() {
-            closeRenewModal();
-            showToast();
-        }
-
-        function showToast() {
-            const toast = document.getElementById('toast');
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, 3000);
-        }
-
-        // Close modal on escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeRenewModal();
-        });
-
-        // Close modal on click outside
-        document.getElementById('renewModal').addEventListener('click', (e) => {
-            if (e.target.id === 'renewModal') closeRenewModal();
-        });
     </script>
 <%- include('partials/footer') %>
