@@ -1,7 +1,93 @@
 /* Sözleşme ve Lisans Takip Sistemi - Özel Stiller */
 
+:root {
+    --bg-background: #f7f9fb;
+    --bg-surface: #f7f9fb;
+    --bg-surface-lowest: #ffffff;
+    --bg-surface-low: #f2f4f6;
+    --bg-surface-container: #eceef0;
+    --bg-surface-high: #e6e8ea;
+    --bg-surface-highest: #e0e3e5;
+    --bg-surface-bright: #ffffff;
+    --bg-surface-dim: #d8dadc;
+    --bg-surface-variant: #e0e3e5;
+    
+    --text-on-surface: #191c1e;
+    --text-on-surface-variant: #444651;
+    --text-on-background: #191c1e;
+    
+    --border-outline: #757682;
+    --border-outline-variant: #c5c5d3;
+    
+    --color-primary: #00236f;
+    --color-primary-container: #1e3a8a;
+    --text-on-primary: #ffffff;
+    --text-on-primary-container: #90a8ff;
+    
+    --color-secondary: #505f76;
+    --color-secondary-container: #d0e1fb;
+    --text-on-secondary-container: #54647a;
+    
+    --bg-inverse-surface: #2d3133;
+    --text-inverse-on-surface: #eff1f3;
+    --color-inverse-primary: #b6c4ff;
+    
+    --color-error: #ba1a1a;
+    --color-error-container: #ffdad6;
+    --color-tertiary: #4b1c00;
+    --color-tertiary-container: #6e2c00;
+    --color-tertiary-fixed: #ffdbcb;
+    
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: #cbd5e1;
+}
+
+html.dark {
+    color-scheme: dark;
+    --bg-background: #0f172a;
+    --bg-surface: #1e293b;
+    --bg-surface-lowest: #1e293b;
+    --bg-surface-low: #0f172a;
+    --bg-surface-container: #334155;
+    --bg-surface-high: #475569;
+    --bg-surface-highest: #64748b;
+    --bg-surface-bright: #334155;
+    --bg-surface-dim: #0f172a;
+    --bg-surface-variant: #334155;
+    
+    --text-on-surface: #f8fafc;
+    --text-on-surface-variant: #94a3b8;
+    --text-on-background: #f8fafc;
+    
+    --border-outline: #64748b;
+    --border-outline-variant: #334155;
+    
+    --color-primary: #60a5fa;
+    --color-primary-container: #1d4ed8;
+    --text-on-primary: #ffffff;
+    --text-on-primary-container: #bfdbfe;
+    
+    --color-secondary: #94a3b8;
+    --color-secondary-container: #1e293b;
+    --text-on-secondary-container: #e2e8f0;
+    
+    --bg-inverse-surface: #f8fafc;
+    --text-inverse-on-surface: #0f172a;
+    --color-inverse-primary: #2563eb;
+    
+    --color-error: #f87171;
+    --color-error-container: #450a0a;
+    --color-tertiary: #fb923c;
+    --color-tertiary-container: #7c2d12;
+    --color-tertiary-fixed: #7c2d12;
+    
+    --scrollbar-track: #1e293b;
+    --scrollbar-thumb: #475569;
+}
+
 body {
-    background-color: #f7f9fb;
+    background-color: var(--bg-background);
+    color: var(--text-on-surface);
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
 }
@@ -24,10 +110,10 @@ body {
     height: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--scrollbar-track);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: #c5c5d3;
+    background-color: var(--scrollbar-thumb);
     border-radius: 3px;
 }
 
@@ -37,13 +123,13 @@ body {
 }
 
 .sidebar-active {
-    border-left: 4px solid #00236f;
-    background-color: #eceef0;
+    border-left: 4px solid var(--color-primary);
+    background-color: var(--bg-surface-container);
 }
 
 .active-nav-link {
-    background-color: #eceef0;
-    border-left: 4px solid #00236f;
+    background-color: var(--bg-surface-container);
+    border-left: 4px solid var(--color-primary);
 }
 
 .glass-card {
@@ -62,6 +148,7 @@ body {
 
 input:focus, select:focus, textarea:focus {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(0, 35, 111, 0.2);
-    border-color: #00236f;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.3);
+    border-color: var(--color-primary);
 }
+
