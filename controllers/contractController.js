@@ -1,75 +1,266 @@
 const { getStatusInfo } = require('../utils/statusColor');
-const { kalanGunHesapla, tarihFormatla } = require('../utils/dateHelpers');
+const supabase = require('../db/supabase');
 
-function daysFromNow(days) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
+/**
+ * DB'den gelen snake_case alanlarını view'ların beklediği camelCase'e dönüştürür.
+ */
+function mapContract(c) {
+  return {
+    id: c.id,
+    ad: c.ad,
+    kategori: c.kategori || 'Genel',
+    tur: c.tur || 'Lisans',
+    tedarikci: c.suppliers?.unvan || 'Belirtilmemiş',
+    tedarikci_id: c.tedarikci_id,
+    baslangicTarihi: c.baslangic_tarihi,
+    bitisTarihi: c.bitis_tarihi,
+    ucret: c.ucret || 0,
+    sorumlu: c.sorumlu || 'Belirtilmedi',
+    departman: c.departman || 'Genel',
+    ikon: c.ikon || 'description',
+    referansNo: `REF-${1000 + c.id}`,
+    odemePeriodu: 'Yıllık',
+    aciklama: `${c.ad} - ${c.kategori} kapsamında ${c.tur} takibi.`
+  };
 }
 
-const mockContracts = [
-  { id: 1, ad: 'SSL Sertifikası (GlobalSign)', kategori: 'Altyapı Güvenliği', tur: 'SSL', tedarikci: 'GlobalSign Inc.', baslangicTarihi: daysFromNow(-365), bitisTarihi: daysFromNow(-5), ucret: 1200, sorumlu: 'Ahmet Yılmaz', departman: 'IT', ikon: 'security' },
-  { id: 2, ad: 'Adobe Creative Cloud', kategori: 'Tasarım Araçları', tur: 'Lisans', tedarikci: 'Adobe Systems', baslangicTarihi: daysFromNow(-180), bitisTarihi: daysFromNow(-2), ucret: 3500, sorumlu: 'Selin Aktaş', departman: 'Tasarım', ikon: 'brush' },
-  { id: 3, ad: 'AWS Hosting', kategori: 'Bulut Altyapı', tur: 'Bakım', tedarikci: 'Amazon Web Services', baslangicTarihi: daysFromNow(-300), bitisTarihi: daysFromNow(4), ucret: 45000, sorumlu: 'Caner Demir', departman: 'IT', ikon: 'cloud' },
-  { id: 4, ad: 'Microsoft 365', kategori: 'Ofis Yazılımları', tur: 'Lisans', tedarikci: 'Microsoft TR', baslangicTarihi: daysFromNow(-200), bitisTarihi: daysFromNow(6), ucret: 12000, sorumlu: 'Ahmet Yılmaz', departman: 'Genel', ikon: 'apps' },
-  { id: 5, ad: 'Google Workspace', kategori: 'İletişim', tur: 'Lisans', tedarikci: 'Google Cloud', baslangicTarihi: daysFromNow(-100), bitisTarihi: daysFromNow(15), ucret: 8500, sorumlu: 'Selin Aktaş', departman: 'Genel', ikon: 'mail' },
-  { id: 6, ad: 'Oracle Database', kategori: 'Veritabanı', tur: 'Lisans', tedarikci: 'Oracle Turkey', baslangicTarihi: daysFromNow(-500), bitisTarihi: daysFromNow(25), ucret: 65000, sorumlu: 'Caner Demir', departman: 'IT', ikon: 'storage' },
-  { id: 7, ad: 'GitHub Enterprise', kategori: 'Yazılım Geliştirme', tur: 'Lisans', tedarikci: 'GitHub B.V.', baslangicTarihi: daysFromNow(-30), bitisTarihi: daysFromNow(335), ucret: 5000, sorumlu: 'Ahmet Yılmaz', departman: 'IT', ikon: 'code' },
-  { id: 8, ad: 'Klima Bakım Sözleşmesi', kategori: 'Tesis Yönetimi', tur: 'Bakım', tedarikci: 'Daikin Teknik Servis', baslangicTarihi: daysFromNow(-150), bitisTarihi: daysFromNow(215), ucret: 2500, sorumlu: 'Selin Aktaş', departman: 'İdari İşler', ikon: 'ac_unit' },
-  { id: 9, ad: 'Güvenlik Duvarı Lisansı', kategori: 'Ağ Güvenliği', tur: 'Lisans', tedarikci: 'Global Teknoloji A.Ş.', baslangicTarihi: daysFromNow(-250), bitisTarihi: daysFromNow(115), ucret: 15000, sorumlu: 'Caner Demir', departman: 'IT', ikon: 'shield' },
-  { id: 10, ad: 'Sunucu Bakım Anlaşması', kategori: 'Donanım', tur: 'Bakım', tedarikci: 'Anadolu Sistem Ltd. Şti.', baslangicTarihi: daysFromNow(-90), bitisTarihi: daysFromNow(275), ucret: 8000, sorumlu: 'Ahmet Yılmaz', departman: 'IT', ikon: 'dns' }
-];
+exports.getContracts = async (req, res) => {
+  const user = req.session?.user || null;
 
-const mockSuppliers = [
-  { id: 1, unvan: 'Microsoft TR' },
-  { id: 2, unvan: 'Amazon Web Services' },
-  { id: 3, unvan: 'Google Cloud' },
-  { id: 4, unvan: 'Oracle Turkey' },
-  { id: 5, unvan: 'Adobe Systems' },
-  { id: 6, unvan: 'GlobalSign Inc.' },
-  { id: 7, unvan: 'Daikin Teknik Servis' },
-  { id: 8, unvan: 'GitHub B.V.' }
-];
+  try {
+    const { data: contractsData, error: errContracts } = await supabase
+      .from('contracts')
+      .select('*, suppliers(id, unvan)')
+      .order('bitis_tarihi', { ascending: true });
 
-exports.getContracts = (req, res) => {
-  const user = req.session ? req.session.user : null;
-  const processedContracts = mockContracts.map(contract => {
-    return { ...contract, status: getStatusInfo(contract.bitisTarihi) };
-  });
-  res.render('contracts', { user, contracts: processedContracts, currentPage: 'kayitlar' });
+    if (errContracts) throw errContracts;
+
+    const { data: suppliersData } = await supabase
+      .from('suppliers')
+      .select('id, unvan')
+      .order('unvan', { ascending: true });
+
+    const processedContracts = (contractsData || []).map(c => ({
+      ...mapContract(c),
+      status: getStatusInfo(c.bitis_tarihi)
+    }));
+
+    res.render('contracts', {
+      user,
+      contracts: processedContracts,
+      suppliers: suppliersData || [],
+      currentPage: 'kayitlar'
+    });
+  } catch (err) {
+    console.error('Sözleşmeler yüklenemedi:', err.message);
+    res.render('contracts', { user, contracts: [], suppliers: [], currentPage: 'kayitlar' });
+  }
 };
 
-exports.getContractDetail = (req, res) => {
-  const user = req.session ? req.session.user : null;
+exports.getContractDetail = async (req, res) => {
+  const user = req.session?.user || null;
   const id = parseInt(req.params.id);
-  const contract = mockContracts.find(c => c.id === id);
 
-  if (!contract) {
-    return res.status(404).send('Sözleşme bulunamadı');
+  try {
+    const { data: contract, error } = await supabase
+      .from('contracts')
+      .select('*, suppliers(id, unvan)')
+      .eq('id', id)
+      .single();
+
+    if (error || !contract) {
+      return res.status(404).send('Sözleşme bulunamadı');
+    }
+
+    const { data: suppliersData } = await supabase
+      .from('suppliers')
+      .select('id, unvan')
+      .order('unvan', { ascending: true });
+
+    const { data: yenilemeRaw } = await supabase
+      .from('renewal_history')
+      .select('*')
+      .eq('contract_id', id)
+      .order('created_at', { ascending: false });
+
+    const { data: uyarilarRaw } = await supabase
+      .from('notification_logs')
+      .select('*')
+      .eq('contract_id', id)
+      .order('created_at', { ascending: false });
+
+    const processedContract = {
+      ...mapContract(contract),
+      status: getStatusInfo(contract.bitis_tarihi)
+    };
+
+    const yenilemeGecmisi = (yenilemeRaw || []).map(r => ({
+      eskiBaslangic: r.eski_baslangic,
+      eskiBitis: r.eski_bitis,
+      ucret: r.ucret || 0,
+      yenilemeTarihi: r.yenileme_tarihi
+    }));
+
+    const uyarilar = (uyarilarRaw || []).map(n => ({
+      tarih: n.tarih,
+      alici: n.alici,
+      durum: n.durum
+    }));
+
+    res.render('contractDetail', {
+      user,
+      contract: processedContract,
+      suppliers: suppliersData || [],
+      yenilemeGecmisi,
+      uyarilar,
+      currentPage: 'kayitlar'
+    });
+  } catch (err) {
+    console.error('Sözleşme detayı yüklenemedi:', err.message);
+    res.status(500).send('Sunucu hatası');
+  }
+};
+
+exports.createContract = async (req, res) => {
+  const ad = req.body.ad || req.body.kayit_adi;
+  const tur = req.body.tur || req.body.turu;
+  const tedarikci_id = req.body.tedarikci_id || req.body.tedarikci;
+  const baslangic_tarihi = req.body.baslangic_tarihi;
+  const bitis_tarihi = req.body.bitis_tarihi;
+  const ucret = req.body.ucret;
+  const kategori = req.body.kategori || 'Genel';
+  const sorumlu = req.body.sorumlu || (req.session?.user?.fullName || 'Belirtilmedi');
+  const departman = req.body.departman || 'Genel';
+  const ikon = req.body.ikon || (tur === 'SSL' ? 'security' : tur === 'Bakım' ? 'build' : 'description');
+
+  if (!ad || !baslangic_tarihi || !bitis_tarihi) {
+    console.error('❌ Eksik alan var: ad, başlangıç tarihi veya bitiş tarihi boş olamaz');
+    return res.redirect('/kayitlar');
   }
 
-  const processedContract = { ...contract, status: getStatusInfo(contract.bitisTarihi) };
+  try {
+    const { error } = await supabase
+      .from('contracts')
+      .insert([{
+        ad,
+        kategori,
+        tur,
+        tedarikci_id: tedarikci_id ? parseInt(tedarikci_id) : null,
+        baslangic_tarihi,
+        bitis_tarihi,
+        ucret: ucret ? parseFloat(ucret) : 0,
+        sorumlu,
+        departman,
+        ikon
+      }]);
 
-  const yenilemeGecmisi = [
-    { eskiBaslangic: daysFromNow(-730), eskiBitis: daysFromNow(-365), ucret: 1100, yenilemeTarihi: daysFromNow(-370) },
-    { eskiBaslangic: daysFromNow(-1095), eskiBitis: daysFromNow(-730), ucret: 1000, yenilemeTarihi: daysFromNow(-735) }
-  ];
+    if (error) {
+      console.error('❌ Sözleşme oluşturulamadı:', error.message);
+    } else {
+      console.log(`✅ Yeni sözleşme oluşturuldu: ${ad}`);
+    }
+  } catch (err) {
+    console.error('💥 Sözleşme oluşturma hatası:', err.message);
+  }
 
-  const uyarilar = [
-    { tarih: daysFromNow(-10), alici: 'it@sirket.com', durum: 'Gönderildi' },
-    { tarih: daysFromNow(-2), alici: 'it@sirket.com', durum: 'Gönderildi' }
-  ];
-
-  res.render('contractDetail', { user, contract: processedContract, yenilemeGecmisi, uyarilar, currentPage: 'kayitlar' });
+  res.redirect('/kayitlar');
 };
 
-exports.getNewContractForm = (req, res) => {
-  const user = req.session ? req.session.user : null;
-  res.render('contractNew', { user, suppliers: mockSuppliers, currentPage: 'kayitlar' });
+exports.updateContract = async (req, res) => {
+  const id = parseInt(req.params.id);
+  const ad = req.body.ad || req.body.kayit_adi;
+  const tur = req.body.tur || req.body.turu;
+  const tedarikci_id = req.body.tedarikci_id || req.body.tedarikci;
+  const baslangic_tarihi = req.body.baslangic_tarihi;
+  const bitis_tarihi = req.body.bitis_tarihi;
+  const ucret = req.body.ucret;
+  const kategori = req.body.kategori || 'Genel';
+  const sorumlu = req.body.sorumlu;
+  const departman = req.body.departman;
+
+  try {
+    const updateData = { updated_at: new Date().toISOString() };
+    if (ad) updateData.ad = ad;
+    if (tur) updateData.tur = tur;
+    if (tedarikci_id) updateData.tedarikci_id = parseInt(tedarikci_id);
+    if (baslangic_tarihi) updateData.baslangic_tarihi = baslangic_tarihi;
+    if (bitis_tarihi) updateData.bitis_tarihi = bitis_tarihi;
+    if (ucret !== undefined && ucret !== '') updateData.ucret = parseFloat(ucret);
+    if (kategori) updateData.kategori = kategori;
+    if (sorumlu) updateData.sorumlu = sorumlu;
+    if (departman) updateData.departman = departman;
+
+    const { error } = await supabase
+      .from('contracts')
+      .update(updateData)
+      .eq('id', id);
+
+    if (error) throw error;
+    console.log(`✅ Sözleşme #${id} güncellendi`);
+  } catch (err) {
+    console.error('💥 Sözleşme güncelleme hatası:', err.message);
+  }
+
+  res.redirect(`/kayitlar/${id}`);
 };
 
-exports.createContract = (req, res) => {
-  console.log('Yeni Sözleşme Verisi:', req.body);
-  console.log('Sözleşme başarıyla oluşturuldu (Mock).');
+exports.renewContract = async (req, res) => {
+  const id = parseInt(req.params.id);
+  const { yeni_baslangic, yeni_bitis, ucret } = req.body;
+
+  try {
+    const { data: currentContract, error: errFetch } = await supabase
+      .from('contracts')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (errFetch || !currentContract) {
+      return res.status(404).send('Sözleşme bulunamadı');
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    await supabase.from('renewal_history').insert([{
+      contract_id: id,
+      eski_baslangic: currentContract.baslangic_tarihi,
+      eski_bitis: currentContract.bitis_tarihi,
+      ucret: currentContract.ucret,
+      yenileme_tarihi: todayStr
+    }]);
+
+    await supabase
+      .from('contracts')
+      .update({
+        baslangic_tarihi: yeni_baslangic || currentContract.bitis_tarihi,
+        bitis_tarihi: yeni_bitis,
+        ucret: ucret ? parseFloat(ucret) : currentContract.ucret,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id);
+
+    console.log(`✅ Sözleşme #${id} başarıyla yenilendi`);
+  } catch (err) {
+    console.error('💥 Yenileme hatası:', err.message);
+  }
+
+  res.redirect(`/kayitlar/${id}`);
+};
+
+exports.deleteContract = async (req, res) => {
+  const id = parseInt(req.params.id);
+
+  try {
+    const { error } = await supabase
+      .from('contracts')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+    console.log(`✅ Sözleşme #${id} silindi`);
+  } catch (err) {
+    console.error('💥 Silme hatası:', err.message);
+  }
+
   res.redirect('/kayitlar');
 };

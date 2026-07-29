@@ -31,29 +31,29 @@
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-outline">
                             <span class="material-symbols-outlined" data-icon="person">person</span>
                         </span>
-                        <input class="block w-full pl-10 pr-3 py-3 bg-surface border border-outline-variant rounded-lg font-body-base text-body-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 placeholder-outline-variant" id="username" name="username" placeholder="Adınızı giriniz" required="" type="text"/>
+                        <input class="block w-full pl-10 pr-3 py-3 bg-surface border border-outline-variant rounded-lg font-body-base text-body-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 placeholder-outline-variant" id="username" name="username" placeholder="Adınızı giriniz" required="" type="text" autocomplete="username"/>
                     </div>
                 </div>
                 <!-- Password Input -->
                 <div class="space-y-2">
                     <div class="flex justify-between items-center">
                         <label class="block font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" for="password">Şifre</label>
-                        <a class="font-label-md text-label-md text-primary hover:underline transition-all" href="#">Şifremi Unuttum</a>
+                        <a class="font-label-md text-label-md text-primary hover:underline transition-all cursor-pointer" href="javascript:void(0)" onclick="openForgotPasswordModal()">Şifremi Unuttum</a>
                     </div>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-outline">
-                            <span class="material-symbols-outlined" data-icon="lock">lock</span>
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-outline pointer-events-none">
+                            <span class="material-symbols-outlined select-none" data-icon="lock">lock</span>
                         </span>
-                        <input class="block w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-base text-body-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 placeholder-outline-variant" id="password" name="password" placeholder="••••••••" required="" type="password"/>
-                        <button class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface-variant" onclick="togglePassword()" type="button">
-                            <span class="material-symbols-outlined" data-icon="visibility" id="passwordIcon">visibility</span>
+                        <input class="block w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-base text-body-base focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 placeholder-outline-variant" id="password" name="password" placeholder="••••••••" required="" type="password" autocomplete="current-password"/>
+                        <button class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface-variant focus:outline-none transition-colors" onclick="togglePassword()" type="button" title="Şifreyi göster/gizle" aria-label="Şifreyi göster veya gizle">
+                            <span class="material-symbols-outlined select-none" data-icon="visibility" id="passwordIcon">visibility</span>
                         </button>
                     </div>
                 </div>
                 <!-- Remember Me -->
                 <div class="flex items-center">
-                    <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="remember" name="remember" type="checkbox"/>
-                    <label class="ml-2 font-body-sm text-body-sm text-on-surface-variant cursor-pointer" for="remember">Beni hatırla</label>
+                    <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary cursor-pointer" id="remember" name="remember" type="checkbox" value="true"/>
+                    <label class="ml-2 font-body-sm text-body-sm text-on-surface-variant cursor-pointer select-none" for="remember">Beni hatırla</label>
                 </div>
                 <!-- Submit Button -->
                 <button class="w-full flex justify-center items-center py-3 px-4 bg-primary text-on-primary font-title-lg text-title-lg rounded-lg hover:bg-primary-container hover:shadow-lg active:scale-[0.98] transition-all duration-200 group" id="submitBtn" type="submit">
@@ -72,23 +72,79 @@
         </div>
     </main>
 </div>
+
+    <!-- Şifremi Unuttum Modal -->
+    <div id="forgotPasswordModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black/40 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 w-full max-w-md shadow-2xl space-y-4 mx-4">
+            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="material-symbols-outlined text-primary">lock_reset</span>
+                    <h3 class="font-headline-md text-headline-md text-primary text-lg">Şifre Sıfırlama</h3>
+                </div>
+                <button onclick="closeForgotPasswordModal()" type="button" class="text-outline hover:text-on-surface-variant transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+                Şifrenizi sıfırlamak için lütfen sistem yöneticiniz ile iletişime geçiniz veya destek talebi oluşturunuz.
+            </p>
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeForgotPasswordModal()" type="button" class="px-4 py-2 bg-primary text-on-primary font-body-sm text-body-sm rounded-lg hover:bg-primary-container transition-all">
+                    Tamam
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('remembered_username');
+            const savedPass = localStorage.getItem('remembered_password');
+            const rememberCheckbox = document.getElementById('remember');
+            
+            if (savedUser && savedPass) {
+                document.getElementById('username').value = savedUser;
+                document.getElementById('password').value = savedPass;
+                if (rememberCheckbox) rememberCheckbox.checked = true;
+            }
+        });
+
         function togglePassword() {
             const passwordInput = document.getElementById('password');
             const passwordIcon = document.getElementById('passwordIcon');
             if (passwordInput.type === 'password') {
                 passwordInput.type = 'text';
                 passwordIcon.innerText = 'visibility_off';
+                passwordIcon.setAttribute('data-icon', 'visibility_off');
             } else {
                 passwordInput.type = 'password';
                 passwordIcon.innerText = 'visibility';
+                passwordIcon.setAttribute('data-icon', 'visibility');
             }
         }
 
+        function openForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.remove('hidden');
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.add('hidden');
+        }
+
         function handleLogin(event) {
+            const rememberCheckbox = document.getElementById('remember');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+
+            if (rememberCheckbox && rememberCheckbox.checked) {
+                localStorage.setItem('remembered_username', usernameInput.value);
+                localStorage.setItem('remembered_password', passwordInput.value);
+            } else {
+                localStorage.removeItem('remembered_username');
+                localStorage.removeItem('remembered_password');
+            }
+
             const submitBtn = document.getElementById('submitBtn');
-            
-            submitBtn.disabled = true;
             submitBtn.innerHTML = `
                 <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -96,7 +152,9 @@
                 </svg>
                 <span>Giriş Yapılıyor...</span>
             `;
-            // form will submit normally since we are not preventing default
+            setTimeout(() => {
+                submitBtn.disabled = true;
+            }, 50);
             return true;
         }
     </script>

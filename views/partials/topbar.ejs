@@ -9,23 +9,12 @@
         </div>
         <div class="flex items-center gap-3 border-l border-outline-variant pl-6 relative">
             
-            <!-- Ayarlar Dropdown -->
-            <div class="relative group/settings">
-                <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer" data-icon="settings" title="Ayarlar">settings</button>
-                <div class="absolute right-0 mt-2 w-52 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg opacity-0 invisible group-hover/settings:opacity-100 group-hover/settings:visible transition-all duration-200 z-50">
-                    <div class="p-2">
-                        <button id="darkModeToggleBtn" onclick="toggleDarkMode()" class="w-full text-left px-3 py-2 text-body-sm hover:bg-surface-container rounded-lg flex items-center justify-between transition-colors cursor-pointer">
-                            <div class="flex items-center gap-2.5">
-                                <span id="darkModeIcon" class="material-symbols-outlined text-base text-primary">dark_mode</span>
-                                <span id="darkModeLabel" class="font-medium text-on-surface">Koyu Mod</span>
-                            </div>
-                            <span id="darkModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase">Kapalı</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <!-- Dark Mode Simgesi -->
+            <button id="darkModeToggleBtn" onclick="toggleDarkMode(event)" class="flex items-center justify-center p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer" title="Koyu Moda Geç">
+                <span id="darkModeIcon" class="material-symbols-outlined text-xl">dark_mode</span>
+            </button>
 
-            <div class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center overflow-hidden border border-outline ml-2 cursor-pointer text-sm font-bold">
+            <div class="h-8 w-8 rounded-full bg-primary text-on-primary flex items-center justify-center overflow-hidden border border-outline ml-2 cursor-pointer text-sm font-bold">
                 <%= user && user.fullName ? user.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'U' %>
             </div>
         </div>
@@ -35,35 +24,73 @@
 <script>
     function updateDarkModeUI() {
         var isDark = document.documentElement.classList.contains('dark');
-        var label = document.getElementById('darkModeLabel');
         var icon = document.getElementById('darkModeIcon');
-        var badge = document.getElementById('darkModeBadge');
-        
-        if (label && icon && badge) {
-            if (isDark) {
-                label.textContent = 'Koyu Mod';
-                icon.textContent = 'light_mode';
-                badge.textContent = 'Açık';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary uppercase';
-            } else {
-                label.textContent = 'Koyu Mod';
-                icon.textContent = 'dark_mode';
-                badge.textContent = 'Kapalı';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase';
-            }
-        }
+        var btn  = document.getElementById('darkModeToggleBtn');
+        if (!icon) return;
+        icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        if (btn) btn.title = isDark ? 'Açık Moda Geç' : 'Koyu Moda Geç';
     }
 
-    function toggleDarkMode() {
-        var isDark = document.documentElement.classList.contains('dark');
-        if (isDark) {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
-        } else {
+    function applyTheme(dark) {
+        if (dark) {
             document.documentElement.classList.add('dark');
             localStorage.setItem('theme', 'dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
         }
         updateDarkModeUI();
+    }
+
+    function toggleDarkMode(event) {
+        var isDark = document.documentElement.classList.contains('dark');
+        var goingDark = !isDark;
+
+        var btn = document.getElementById('darkModeToggleBtn');
+        var rect = btn ? btn.getBoundingClientRect() : null;
+        var x = (event && event.clientX) ? event.clientX : (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+        var y = (event && event.clientY) ? event.clientY : (rect ? rect.top + rect.height / 2 : 0);
+
+        var endR = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        /* View Transitions API */
+        if (document.startViewTransition) {
+            /* Geçiş yönüne göre class ekle ki CSS'teki z-index'ler tetiklensin */
+            document.documentElement.classList.remove('going-dark', 'going-light');
+            document.documentElement.classList.add(goingDark ? 'going-dark' : 'going-light');
+
+            var transition = document.startViewTransition(function() {
+                applyTheme(goingDark);
+            });
+
+            transition.ready.then(function() {
+                /* Karanlığa geçerken yeni (siyah) temanın çapı büyür, Aydınlığa geçerken eski (siyah) temanın çapı küçülür */
+                var pseudo = goingDark ? '::view-transition-new(root)' : '::view-transition-old(root)';
+                
+                var clipPathArr = goingDark 
+                    ? ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + endR + 'px at ' + x + 'px ' + y + 'px)']
+                    : ['circle(' + endR + 'px at ' + x + 'px ' + y + 'px)', 'circle(0px at ' + x + 'px ' + y + 'px)'];
+                
+                var anim = document.documentElement.animate(
+                    { clipPath: clipPathArr },
+                    { 
+                        duration: 600, 
+                        easing: 'ease-in-out', 
+                        pseudoElement: pseudo 
+                    }
+                );
+
+                anim.onfinish = function() {
+                    document.documentElement.classList.remove('going-dark', 'going-light');
+                };
+            });
+        } else {
+            /* Tarayıcı desteklemiyorsa anında uygula */
+            applyTheme(goingDark);
+        }
     }
 
     if (document.readyState === 'loading') {

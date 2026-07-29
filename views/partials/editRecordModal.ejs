@@ -11,20 +11,20 @@
             </button>
         </div>
         <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
-            <form class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4" id="editRecordForm" action="/kayitlar" method="POST">
+            <form class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4" id="editRecordForm" action="/kayitlar/<%= typeof contract !== 'undefined' && contract ? contract.id : '' %>/edit" method="POST">
                 <!-- Kayıt Adı -->
                 <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_kayit_adi">Kayıt Adı</label>
-                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_kayit_adi" name="kayit_adi" placeholder="Örn: Microsoft 365" required="" type="text" value="Mevcut Kayıt"/>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_kayit_adi">Kayıt Adı *</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_kayit_adi" name="kayit_adi" value="<%= typeof contract !== 'undefined' && contract ? contract.ad : '' %>" required type="text"/>
                 </div>
                 <!-- Türü -->
                 <div class="col-span-2 md:col-span-1">
                     <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_turu">Türü</label>
                     <select class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_turu" name="turu">
-                        <option value="Lisans">Lisans</option>
-                        <option value="Bakım">Bakım</option>
-                        <option value="SSL">SSL</option>
-                        <option value="Diğer">Diğer</option>
+                        <option value="Lisans" <%= typeof contract !== 'undefined' && contract.tur === 'Lisans' ? 'selected' : '' %>>Lisans</option>
+                        <option value="Bakım" <%= typeof contract !== 'undefined' && contract.tur === 'Bakım' ? 'selected' : '' %>>Bakım</option>
+                        <option value="SSL" <%= typeof contract !== 'undefined' && contract.tur === 'SSL' ? 'selected' : '' %>>SSL</option>
+                        <option value="Diğer" <%= typeof contract !== 'undefined' && contract.tur === 'Diğer' ? 'selected' : '' %>>Diğer</option>
                     </select>
                 </div>
                 <!-- Tedarikçi -->
@@ -32,26 +32,27 @@
                     <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_tedarikci">Tedarikçi</label>
                     <select class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_tedarikci" name="tedarikci">
                         <option value="">Seçiniz...</option>
-                        <option value="1">Microsoft TR</option>
-                        <option value="2">Amazon Web Services</option>
-                        <option value="3">Google Cloud</option>
-                        <option value="4">Oracle Turkey</option>
+                        <% if (typeof suppliers !== 'undefined' && suppliers) { %>
+                            <% suppliers.forEach(function(s) { %>
+                                <option value="<%= s.id %>" <%= typeof contract !== 'undefined' && contract.tedarikci_id === s.id ? 'selected' : '' %>><%= s.unvan %></option>
+                            <% }); %>
+                        <% } %>
                     </select>
                 </div>
                 <!-- Ücret -->
                 <div class="col-span-2 md:col-span-1">
                     <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_ucret">Ücret (₺)</label>
-                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_ucret" name="ucret" placeholder="0.00" type="number" value="5000"/>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_ucret" name="ucret" value="<%= typeof contract !== 'undefined' && contract ? contract.ucret : '' %>" step="0.01" type="number"/>
                 </div>
                 <!-- Başlangıç Tarihi -->
                 <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_baslangic_tarihi">Başlangıç Tarihi</label>
-                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_baslangic_tarihi" name="baslangic_tarihi" required="" type="date"/>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_baslangic_tarihi">Başlangıç Tarihi *</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_baslangic_tarihi" name="baslangic_tarihi" value="<%= typeof contract !== 'undefined' && contract ? contract.baslangicTarihi : '' %>" required type="date"/>
                 </div>
                 <!-- Bitiş Tarihi -->
                 <div class="col-span-2 md:col-span-1">
-                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_bitis_tarihi">Bitiş Tarihi</label>
-                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_bitis_tarihi" name="bitis_tarihi" required="" type="date"/>
+                    <label class="block font-body-sm font-semibold text-on-surface mb-1" for="edit_bitis_tarihi">Bitiş Tarihi *</label>
+                    <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="edit_bitis_tarihi" name="bitis_tarihi" value="<%= typeof contract !== 'undefined' && contract ? contract.bitisTarihi : '' %>" required type="date"/>
                 </div>
             </form>
         </div>
@@ -81,7 +82,8 @@
     
     // Close modal on outside click
     document.addEventListener('click', function(e) {
-        if(e.target.id === 'editRecordModal') {
+        const modal = document.getElementById('editRecordModal');
+        if(modal && e.target === modal) {
             closeEditRecordModal();
         }
     });
