@@ -152,6 +152,10 @@ input:focus, select:focus, textarea:focus {
     border-color: var(--color-primary);
 }
 
+html {
+    background-color: var(--bg-background); /* Ensure root is opaque for transitions */
+}
+
 /* Su Damlası Dairesel Dalga Geçişi */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -159,17 +163,18 @@ input:focus, select:focus, textarea:focus {
     mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
+/* Aydınlıktan Karanlığa (Dark) Geçiş */
+html.going-dark::view-transition-old(root) {
     z-index: 1;
 }
-::view-transition-new(root) {
+html.going-dark::view-transition-new(root) {
     z-index: 9999;
 }
 
-.dark::view-transition-old(root) {
+/* Karanlıktan Aydınlığa (Light) Geçiş */
+html.going-light::view-transition-old(root) {
     z-index: 9999;
 }
-.dark::view-transition-new(root) {
+html.going-light::view-transition-new(root) {
     z-index: 1;
 }
-

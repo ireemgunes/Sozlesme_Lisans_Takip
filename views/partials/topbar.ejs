@@ -43,44 +43,52 @@
     }
 
     function toggleDarkMode(event) {
-        var isDark   = document.documentElement.classList.contains('dark');
+        var isDark = document.documentElement.classList.contains('dark');
         var goingDark = !isDark;
 
-        /* Tıklama koordinatları */
-        var btn  = document.getElementById('darkModeToggleBtn');
+        var btn = document.getElementById('darkModeToggleBtn');
         var rect = btn ? btn.getBoundingClientRect() : null;
-        var x    = (event && event.clientX) ? event.clientX : (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
-        var y    = (event && event.clientY) ? event.clientY : (rect ? rect.top  + rect.height / 2 : 0);
+        var x = (event && event.clientX) ? event.clientX : (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+        var y = (event && event.clientY) ? event.clientY : (rect ? rect.top + rect.height / 2 : 0);
 
-        /* View Transitions API destekleniyorsa su dalgası */
-        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            var transition = document.startViewTransition(function () {
+        var endR = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        /* View Transitions API */
+        if (document.startViewTransition) {
+            /* Geçiş yönüne göre class ekle ki CSS'teki z-index'ler tetiklensin */
+            document.documentElement.classList.remove('going-dark', 'going-light');
+            document.documentElement.classList.add(goingDark ? 'going-dark' : 'going-light');
+
+            var transition = document.startViewTransition(function() {
                 applyTheme(goingDark);
             });
 
-            transition.ready.then(function () {
-                var endR = Math.hypot(
-                    Math.max(x, window.innerWidth  - x),
-                    Math.max(y, window.innerHeight - y)
-                );
-
-                /* Koyu moda geçiş: yeni katman dairesel açılır */
-                /* Açık moda geçiş: eski katman dairesel kapanır */
-                var pseudo = goingDark
-                    ? '::view-transition-new(root)'
-                    : '::view-transition-old(root)';
-
-                var from = goingDark
+            transition.ready.then(function() {
+                /* Karanlığa geçerken yeni (siyah) temanın çapı büyür, Aydınlığa geçerken eski (siyah) temanın çapı küçülür */
+                var pseudo = goingDark ? '::view-transition-new(root)' : '::view-transition-old(root)';
+                
+                var clipPathArr = goingDark 
                     ? ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + endR + 'px at ' + x + 'px ' + y + 'px)']
                     : ['circle(' + endR + 'px at ' + x + 'px ' + y + 'px)', 'circle(0px at ' + x + 'px ' + y + 'px)'];
-
-                document.documentElement.animate(
-                    { clipPath: from },
-                    { duration: 50, easing: 'ease-out', pseudoElement: pseudo }
+                
+                var anim = document.documentElement.animate(
+                    { clipPath: clipPathArr },
+                    { 
+                        duration: 600, 
+                        easing: 'ease-in-out', 
+                        pseudoElement: pseudo 
+                    }
                 );
+
+                anim.onfinish = function() {
+                    document.documentElement.classList.remove('going-dark', 'going-light');
+                };
             });
         } else {
-            /* Desteklenmiyorsa anında uygula */
+            /* Tarayıcı desteklemiyorsa anında uygula */
             applyTheme(goingDark);
         }
     }
