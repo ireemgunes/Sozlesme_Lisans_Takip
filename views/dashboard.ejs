@@ -53,16 +53,17 @@
                     <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">Acil Aksiyon Bekleyen</p>
                 </div>
                 
-                <!-- Stat Card 4: Expired -->
-                <div class="bg-inverse-surface p-6 rounded-xl border border-outline hover:shadow-lg transition-shadow duration-300">
+                <!-- Stat Card 4: Expired / Unrenewed -->
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-rose-500/30 hover:shadow-lg transition-shadow duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-rose-600"></div>
                     <div class="flex justify-between items-start mb-4">
-                        <div class="p-2 bg-surface-variant rounded-lg">
-                            <span class="material-symbols-outlined text-on-surface">cancel</span>
+                        <div class="p-2 bg-rose-100 dark:bg-rose-950/40 rounded-lg">
+                            <span class="material-symbols-outlined text-rose-600 dark:text-rose-400">event_busy</span>
                         </div>
-                        <span class="px-2 py-1 bg-black text-white text-[10px] font-bold rounded uppercase">Süresi Doldu</span>
+                        <span class="px-2 py-1 bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 text-[10px] font-bold rounded uppercase">Süresi Doldu</span>
                     </div>
-                    <div class="text-display-lg font-display-lg text-white"><%= stats.suresiDolmus %></div>
-                    <p class="text-body-sm font-body-sm text-surface-variant mt-1">Yenilenmemiş Kayıtlar</p>
+                    <div class="text-display-lg font-display-lg text-rose-600 dark:text-rose-400"><%= stats.suresiDolmus %></div>
+                    <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">Yenilenmemiş Kayıtlar</p>
                 </div>
             </div>
             
@@ -116,14 +117,6 @@
                     </table>
                 </div>
             </section>
-        </div>
-        
-        <!-- Micro-interaction Float -->
-        <div class="fixed bottom-8 right-8 z-50" id="quick-action">
-            <button onclick="openNewRecordModal()" class="w-14 h-14 bg-primary text-white rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group">
-                <span class="material-symbols-outlined group-hover:rotate-90 transition-transform">add</span>
-                <span class="absolute right-full mr-4 bg-inverse-surface text-white px-3 py-1.5 rounded text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">Hızlı Ekle</span>
-            </button>
         </div>
     </main>
 <%- include('partials/footer') %>
