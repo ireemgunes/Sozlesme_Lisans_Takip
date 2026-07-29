@@ -131,11 +131,11 @@
                         <span class="material-symbols-outlined mr-2 text-[20px]">print</span>
                         Yazdır / PDF
                     </button>
-                    <button class="flex items-center px-5 py-2 bg-primary text-white hover:bg-primary-container rounded-lg transition-all font-semibold shadow-md text-body-sm cursor-pointer" onclick="openEditRecordModal()">
+                    <button class="flex items-center px-5 py-2 bg-primary text-on-primary hover:bg-primary-container rounded-lg transition-all font-semibold shadow-md text-body-sm cursor-pointer" onclick="openEditRecordModal()">
                         <span class="material-symbols-outlined mr-2 text-[20px]">edit</span>
                         Düzenle
                     </button>
-                    <button class="flex items-center px-5 py-2 bg-tertiary text-white hover:bg-tertiary-container rounded-lg transition-all font-semibold shadow-md text-body-sm cursor-pointer" onclick="openRenewModal()">
+                    <button class="flex items-center px-5 py-2 bg-tertiary text-on-tertiary hover:bg-tertiary-container rounded-lg transition-all font-semibold shadow-md text-body-sm cursor-pointer" onclick="openRenewModal()">
                         <span class="material-symbols-outlined mr-2 text-[20px]">sync</span>
                         Yenile
                     </button>
@@ -266,17 +266,17 @@
 
             <!-- SUMMARY CARDS STRIP -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 print-grid-3">
-                <div class="p-6 bg-primary text-white rounded-xl card-shadow print-card">
-                    <p class="text-label-md uppercase opacity-80 mb-1 font-bold print:text-xs">Kalan Süre</p>
-                    <h4 class="text-display-lg font-display-lg print:text-2xl font-bold number-box"><%= contract.status.kalanGun %> Gün</h4>
+                <div class="p-6 bg-rose-700 dark:bg-rose-950/90 border border-rose-600/50 text-white dark:text-rose-100 rounded-xl card-shadow print-card">
+                    <p class="text-label-md uppercase opacity-90 mb-1 font-bold print:text-xs text-white dark:text-rose-200">Kalan Süre</p>
+                    <h4 class="text-2xl font-bold print:text-xl number-box text-white dark:text-rose-100"><%= contract.status.kalanGun %> Gün</h4>
                 </div>
                 <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print-card">
                     <p class="text-label-md uppercase text-on-surface-variant mb-1 font-bold print:text-xs">Risk Seviyesi</p>
-                    <h4 class="text-headline-md font-headline-md print:text-xl font-bold"><%= contract.status.label === 'Normal' ? 'Düşük' : contract.status.label === 'Yaklaşan' ? 'Orta' : 'Yüksek' %></h4>
+                    <h4 class="text-2xl font-bold print:text-xl"><%= contract.status.label === 'Normal' ? 'Düşük' : contract.status.label === 'Yaklaşan' ? 'Orta' : 'Yüksek' %></h4>
                 </div>
                 <div class="p-6 bg-surface-container-lowest border border-outline-variant rounded-xl card-shadow print-card">
                     <p class="text-label-md uppercase text-on-surface-variant mb-1 font-bold print:text-xs">Rapor Tarihi</p>
-                    <h4 class="text-headline-md font-headline-md print:text-xl font-bold number-box"><%= new Date().toLocaleDateString('tr-TR') %></h4>
+                    <h4 class="text-2xl font-bold print:text-xl number-box"><%= new Date().toLocaleDateString('tr-TR') %></h4>
                 </div>
             </div>
 

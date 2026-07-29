@@ -19,7 +19,7 @@
                         <h3 class="font-display-lg text-display-lg text-primary">Tedarikçi Yönetimi</h3>
                         <p class="text-body-base text-on-surface-variant">Sistemdeki aktif tedarikçi listesini ve iletişim bilgilerini yönetin.</p>
                     </div>
-                    <button class="bg-primary text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-lg" onclick="openNewSupplierModal()">
+                    <button class="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-primary-container transition-colors shadow-lg cursor-pointer" onclick="openNewSupplierModal()">
                         <span class="material-symbols-outlined">add_business</span>
                         Yeni Tedarikçi Ekle
                     </button>
@@ -40,14 +40,20 @@
                             </thead>
                             <tbody class="divide-y divide-outline-variant">
                                 <% suppliers.forEach(function(supplier, index) { 
-                                    const bgColors = ['bg-primary-fixed text-primary', 'bg-secondary-fixed text-secondary', 'bg-tertiary-fixed text-tertiary', 'bg-error-container text-error'];
-                                    const colorClass = bgColors[index % bgColors.length];
+                                    const logoStyles = [
+                                        'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30',
+                                        'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30',
+                                        'bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30',
+                                        'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30',
+                                        'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                                    ];
+                                    const logoStyle = logoStyles[index % logoStyles.length];
                                 %>
-                                <tr class="hover:bg-surface-bright transition-colors group">
+                                <tr class="hover:bg-surface-container transition-colors group">
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded flex items-center justify-center font-bold <%= colorClass %>"><%= supplier.kisaltma %></div>
-                                            <span class="font-title-lg text-body-base"><%= supplier.unvan %></span>
+                                            <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm <%= logoStyle %>"><%= supplier.kisaltma %></div>
+                                            <span class="font-title-lg text-body-base text-on-surface font-semibold"><%= supplier.unvan %></span>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 text-on-surface-variant"><%= supplier.ilgiliKisi %></td>
@@ -58,7 +64,7 @@
                                     </td>
                                     <td class="px-6 py-4 text-right">
                                         <form action="/tedarikciler/<%= supplier.id %>/delete" method="POST" onsubmit="return confirm('Bu tedarikçiyi silmek istediğinize emin misiniz?')" class="inline">
-                                            <button type="submit" class="text-error hover:bg-error-container p-2 rounded transition-colors material-symbols-outlined" title="Sil">delete</button>
+                                            <button type="submit" class="text-error hover:bg-error-container/20 p-2 rounded transition-colors material-symbols-outlined cursor-pointer" title="Sil">delete</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -78,13 +84,13 @@
 
     <!-- New Supplier Modal -->
     <div class="hidden fixed inset-0 z-[100] backdrop-blur-sm bg-primary/20 flex items-center justify-center p-4" id="newSupplierModal">
-        <div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300 max-h-[90vh] flex flex-col">
+        <div class="bg-surface-container-lowest text-on-surface w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300 max-h-[90vh] flex flex-col border border-outline-variant">
             <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-bright shrink-0">
                 <div>
                     <h3 class="font-title-lg text-title-lg text-primary font-bold">Yeni Tedarikçi Ekle</h3>
                     <p class="font-body-sm text-body-sm text-on-surface-variant">Sisteme yeni bir tedarikçi kaydı oluşturun.</p>
                 </div>
-                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors" onclick="closeNewSupplierModal()">
+                <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant transition-colors cursor-pointer" onclick="closeNewSupplierModal()">
                     <span class="material-symbols-outlined" data-icon="close">close</span>
                 </button>
             </div>
@@ -92,31 +98,31 @@
                 <form class="space-y-4" id="newSupplierForm" action="/tedarikciler" method="POST">
                     <div>
                         <label class="block font-body-sm font-semibold text-on-surface mb-1" for="unvan">Unvan *</label>
-                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="unvan" name="unvan" placeholder="Örn: Microsoft Türkiye" required type="text"/>
+                        <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="unvan" name="unvan" placeholder="Örn: Microsoft Türkiye" required type="text"/>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-body-sm font-semibold text-on-surface mb-1" for="ilgiliKisi">İlgili Kişi</label>
-                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="ilgiliKisi" name="ilgiliKisi" placeholder="Örn: Ahmet Yılmaz" type="text"/>
+                            <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="ilgiliKisi" name="ilgiliKisi" placeholder="Örn: Ahmet Yılmaz" type="text"/>
                         </div>
                         <div>
                             <label class="block font-body-sm font-semibold text-on-surface mb-1" for="telefon">Telefon</label>
-                            <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="telefon" name="telefon" placeholder="0555 555 5555" type="text"/>
+                            <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="telefon" name="telefon" placeholder="0555 555 5555" type="text"/>
                         </div>
                     </div>
                     <div>
                         <label class="block font-body-sm font-semibold text-on-surface mb-1" for="eposta">E-posta</label>
-                        <input class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="eposta" name="eposta" placeholder="ornek@sirket.com" type="email"/>
+                        <input class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none" id="eposta" name="eposta" placeholder="ornek@sirket.com" type="email"/>
                     </div>
                     <div>
                         <label class="block font-body-sm font-semibold text-on-surface mb-1" for="notlar">Notlar</label>
-                        <textarea class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none custom-scrollbar" id="notlar" name="notlar" placeholder="Tedarikçi hakkında ek notlar..." rows="3"></textarea>
+                        <textarea class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2.5 text-body-sm focus:ring-2 focus:ring-primary outline-none custom-scrollbar" id="notlar" name="notlar" placeholder="Tedarikçi hakkında ek notlar..." rows="3"></textarea>
                     </div>
                 </form>
             </div>
             <div class="p-6 bg-surface-container-low flex justify-end gap-4 border-t border-outline-variant shrink-0">
-                <button class="px-6 py-2.5 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors" onclick="closeNewSupplierModal()">Vazgeç</button>
-                <button class="px-6 py-2.5 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all" onclick="document.getElementById('newSupplierForm').submit()">Kaydet</button>
+                <button class="px-6 py-2.5 rounded-xl font-bold border border-primary text-primary hover:bg-primary-container/10 transition-colors cursor-pointer" onclick="closeNewSupplierModal()">Vazgeç</button>
+                <button class="px-6 py-2.5 rounded-xl font-bold bg-primary text-on-primary shadow-lg shadow-primary/20 active:scale-95 transition-all cursor-pointer" onclick="document.getElementById('newSupplierForm').submit()">Kaydet</button>
             </div>
         </div>
     </div>
