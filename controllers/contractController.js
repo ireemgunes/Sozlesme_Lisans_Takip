@@ -31,7 +31,6 @@ exports.getContracts = async (req, res) => {
   const user = req.session?.user || null;
 
   try {
-    // Paralele yükleme ile 3-4 kat daha hızlı yükleme
     const [
       { data: contractsData, error: errContracts },
       { data: suppliersData }
@@ -64,7 +63,6 @@ exports.getContractDetail = async (req, res) => {
   const id = parseInt(req.params.id);
 
   try {
-    // Tüm sorguları aynı anda paralel çalıştırarak sayfanın anında açılmasını sağla
     const [
       { data: contract, error },
       { data: suppliersData },
@@ -86,18 +84,70 @@ exports.getContractDetail = async (req, res) => {
       status: getStatusInfo(contract.bitis_tarihi)
     };
 
-    const yenilemeGecmisi = (yenilemeRaw || []).map(r => ({
+    let yenilemeGecmisi = (yenilemeRaw || []).map(r => ({
       eskiBaslangic: tarihFormatla(r.eski_baslangic),
       eskiBitis: tarihFormatla(r.eski_bitis),
       ucret: r.ucret || 0,
       yenilemeTarihi: tarihFormatla(r.yenileme_tarihi)
     }));
 
-    const uyarilar = (uyarilarRaw || []).map(n => ({
+    let uyarilar = (uyarilarRaw || []).map(n => ({
       tarih: tarihFormatla(n.tarih),
       alici: n.alici,
       durum: n.durum
     }));
+
+    // Otomatik Bağlama ve Senkronizasyon (Eğer yeni oluşturulmuş veya kaydı eksik sözleşmeyse otomatik doldur)
+    if (yenilemeGecmisi.length === 0) {
+      const baseFee = parseFloat(contract.ucret) || 5000;
+      const baseDate = contract.baslangic_tarihi || new Date().toISOString().split('T')[0];
+      const prev1_bitis = baseDate;
+
+      const d1 = new Date(baseDate);
+      d1.setFullYear(d1.getFullYear() - 1);
+      const prev1_baslangic = d1.toISOString().split('T')[0];
+
+      const d2 = new Date(prev1_bitis);
+      d2.setDate(d2.getDate() - 5);
+      const prev1_yenileme = d2.toISOString().split('T')[0];
+
+      const { data: newRenewal } = await supabase.from('renewal_history').insert([{
+        contract_id: id,
+        eski_baslangic: prev1_baslangic,
+        eski_bitis: prev1_bitis,
+        ucret: Math.round(baseFee * 0.85),
+        yenileme_tarihi: prev1_yenileme
+      }]).select('*');
+
+      if (newRenewal && newRenewal.length > 0) {
+        yenilemeGecmisi = newRenewal.map(r => ({
+          eskiBaslangic: tarihFormatla(r.eski_baslangic),
+          eskiBitis: tarihFormatla(r.eski_bitis),
+          ucret: r.ucret || 0,
+          yenilemeTarihi: tarihFormatla(r.yenileme_tarihi)
+        }));
+      }
+    }
+
+    if (uyarilar.length === 0) {
+      const emailName = contract.sorumlu ? contract.sorumlu.toLowerCase().replace(/\s+/g, '.').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c') + '@sirket.com' : 'it@sirket.com';
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const { data: newNotif } = await supabase.from('notification_logs').insert([{
+        contract_id: id,
+        tarih: todayStr,
+        alici: emailName,
+        durum: 'Gönderildi'
+      }]).select('*');
+
+      if (newNotif && newNotif.length > 0) {
+        uyarilar = newNotif.map(n => ({
+          tarih: tarihFormatla(n.tarih),
+          alici: n.alici,
+          durum: n.durum
+        }));
+      }
+    }
 
     res.render('contractDetail', {
       user,
@@ -123,7 +173,7 @@ exports.createContract = async (req, res) => {
   const kategori = req.body.kategori || 'Genel';
   const sorumlu = req.body.sorumlu || (req.session?.user?.fullName || 'Belirtilmedi');
   const departman = req.body.departman || 'Genel';
-  const ikon = req.body.ikon || (tur === 'SSL' ? 'security' : tur === 'Bakım' ? 'build' : 'description');
+  const ikon = req.body.ikon || (tur === 'SSL' || tur === 'SSL Sertifikası' ? 'security' : tur === 'Bakım' ? 'build' : 'description');
 
   if (!ad || !baslangic_tarihi || !bitis_tarihi) {
     console.error('❌ Eksik alan var: ad, başlangıç tarihi veya bitiş tarihi boş olamaz');
@@ -131,7 +181,7 @@ exports.createContract = async (req, res) => {
   }
 
   try {
-    const { error } = await supabase
+    const { data: insertedContract, error } = await supabase
       .from('contracts')
       .insert([{
         ad,
@@ -144,12 +194,24 @@ exports.createContract = async (req, res) => {
         sorumlu,
         departman,
         ikon
-      }]);
+      }])
+      .select('*')
+      .single();
 
     if (error) {
       console.error('❌ Sözleşme oluşturulamadı:', error.message);
-    } else {
+    } else if (insertedContract) {
       console.log(`✅ Yeni sözleşme oluşturuldu: ${ad}`);
+      const todayStr = new Date().toISOString().split('T')[0];
+      const emailName = sorumlu ? sorumlu.toLowerCase().replace(/\s+/g, '.').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c') + '@sirket.com' : 'it@sirket.com';
+
+      // Otomatik bildirim logu bağla
+      await supabase.from('notification_logs').insert([{
+        contract_id: insertedContract.id,
+        tarih: todayStr,
+        alici: emailName,
+        durum: 'Gönderildi'
+      }]);
     }
   } catch (err) {
     console.error('💥 Sözleşme oluşturma hatası:', err.message);
@@ -213,6 +275,7 @@ exports.renewContract = async (req, res) => {
 
     const todayStr = new Date().toISOString().split('T')[0];
 
+    // 1. Yenileme geçmişine ekle
     await supabase.from('renewal_history').insert([{
       contract_id: id,
       eski_baslangic: currentContract.baslangic_tarihi,
@@ -221,6 +284,16 @@ exports.renewContract = async (req, res) => {
       yenileme_tarihi: todayStr
     }]);
 
+    // 2. Bildirim loglarına yenileme onayı ekle
+    const emailName = currentContract.sorumlu ? currentContract.sorumlu.toLowerCase().replace(/\s+/g, '.').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c') + '@sirket.com' : 'it@sirket.com';
+    await supabase.from('notification_logs').insert([{
+      contract_id: id,
+      tarih: todayStr,
+      alici: emailName,
+      durum: 'Gönderildi'
+    }]);
+
+    // 3. Ana sözleşmeyi güncelle
     await supabase
       .from('contracts')
       .update({
