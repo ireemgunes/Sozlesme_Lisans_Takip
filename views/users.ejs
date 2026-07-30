@@ -37,9 +37,9 @@
                             <tr class="bg-surface-container-low text-on-surface-variant border-b border-outline-variant">
                                 <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider">Kullanıcı Adı</th>
                                 <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider">Ad Soyad</th>
-                                <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider">Rol</th>
-                                <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider">Telegram Chat ID</th>
-                                <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider text-right">İşlemler</th>
+                                <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider text-center">Rol</th>
+                                <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider text-center">Telegram Chat ID</th>
+                                <th class="py-4 px-6 font-label-md text-label-md uppercase tracking-wider text-center">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-outline-variant">
@@ -47,18 +47,18 @@
                                 <tr class="hover:bg-surface-container transition-colors group">
                                     <td class="py-4 px-6 font-bold text-on-surface">@<%= u.username %></td>
                                     <td class="py-4 px-6 text-on-surface font-semibold"><%= u.full_name %></td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-4 px-6 text-center">
                                         <% if (u.role === 'yonetici') { %>
-                                            <span class="bg-indigo-600 text-white px-3.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 shadow-sm">👑 Yönetici</span>
+                                            <span class="bg-indigo-600 text-white px-3.5 py-1 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1 shadow-sm">👑 Yönetici</span>
                                         <% } else if (u.role === 'operator') { %>
-                                            <span class="bg-amber-600 text-white px-3.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 shadow-sm">🔧 Operatör</span>
+                                            <span class="bg-amber-600 text-white px-3.5 py-1 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1 shadow-sm">🔧 Operatör</span>
                                         <% } else { %>
-                                            <span class="bg-slate-600 text-white px-3.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 shadow-sm">👁️ Görüntüleyen</span>
+                                            <span class="bg-slate-600 text-white px-3.5 py-1 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1 shadow-sm">👁️ Görüntüleyen</span>
                                         <% } %>
                                     </td>
-                                    <td class="py-4 px-6 text-on-surface font-semibold font-mono text-sm"><%= u.telegram_chat_id || '-' %></td>
-                                    <td class="py-4 px-6 text-right">
-                                        <div class="flex justify-end gap-2">
+                                    <td class="py-4 px-6 text-on-surface font-semibold font-mono text-center"><%= u.telegram_chat_id || '-' %></td>
+                                    <td class="py-4 px-6 text-center">
+                                        <div class="flex justify-center gap-2">
                                             <button type="button" onclick="openEditUserModal('<%= u.id %>', '<%= u.username %>', '<%= u.full_name %>', '<%= u.role %>', '<%= u.telegram_chat_id || '' %>')" class="bg-surface-container border border-outline-variant text-on-surface px-3 py-1.5 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors flex items-center gap-1 text-sm font-semibold cursor-pointer"><span class="material-symbols-outlined text-[18px]">edit</span> Düzenle</button>
                                             <form action="/kullanicilar/sil/<%= u.id %>" method="POST" onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?');" class="inline">
                                                 <button type="submit" class="bg-error text-white px-3 py-1.5 rounded-lg hover:bg-rose-700 transition-colors flex items-center gap-1 text-sm font-semibold cursor-pointer"><span class="material-symbols-outlined text-[18px]">delete</span> Sil</button>
