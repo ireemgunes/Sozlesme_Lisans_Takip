@@ -39,9 +39,8 @@
                 </div>
                 <!-- Password Input -->
                 <div class="space-y-2">
-                    <div class="flex justify-between items-center">
+                    <div>
                         <label class="block font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" for="password">Şifre</label>
-                        <a class="font-label-md text-label-md text-primary hover:underline transition-all cursor-pointer" href="javascript:void(0)" onclick="openForgotPasswordModal()">Şifremi Unuttum</a>
                     </div>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-outline pointer-events-none">
@@ -76,28 +75,7 @@
     </main>
 </div>
 
-    <!-- Şifremi Unuttum Modal -->
-    <div id="forgotPasswordModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black/40 backdrop-blur-sm transition-opacity duration-300">
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 w-full max-w-md shadow-2xl space-y-4 mx-4">
-            <div class="flex items-center justify-between border-b border-outline-variant/40 pb-3">
-                <div class="flex items-center space-x-2">
-                    <span class="material-symbols-outlined text-primary">lock_reset</span>
-                    <h3 class="font-headline-md text-headline-md text-primary text-lg">Şifre Sıfırlama</h3>
-                </div>
-                <button onclick="closeForgotPasswordModal()" type="button" class="text-outline hover:text-on-surface-variant transition-colors">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">
-                Şifrenizi sıfırlamak için lütfen sistem yöneticiniz ile iletişime geçiniz veya destek talebi oluşturunuz.
-            </p>
-            <div class="pt-2 flex justify-end">
-                <button onclick="closeForgotPasswordModal()" type="button" class="px-4 py-2 bg-primary text-on-primary font-body-sm text-body-sm rounded-lg hover:bg-primary-container transition-all">
-                    Tamam
-                </button>
-            </div>
-        </div>
-    </div>
+
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -126,13 +104,6 @@
             }
         }
 
-        function openForgotPasswordModal() {
-            document.getElementById('forgotPasswordModal').classList.remove('hidden');
-        }
-
-        function closeForgotPasswordModal() {
-            document.getElementById('forgotPasswordModal').classList.add('hidden');
-        }
 
         function handleLogin(event) {
             const rememberCheckbox = document.getElementById('remember');
