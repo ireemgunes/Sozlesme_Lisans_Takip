@@ -1,4 +1,5 @@
 const supabase = require('../db/supabase');
+const { isPositiveInt, sanitizeString, isValidEmail } = require('../utils/validator');
 
 exports.getSuppliers = async (req, res) => {
   const user = req.session?.user || null;
@@ -23,7 +24,7 @@ exports.getSuppliers = async (req, res) => {
 
     res.render('suppliers', { user, suppliers, currentPage: 'tedarikciler' });
   } catch (err) {
-    console.error('Tedarikçiler yüklenemedi:', err.message);
+    console.error('[Supplier] Tedarikçiler yüklenemedi:', err.message);
     res.render('suppliers', { user, suppliers: [], currentPage: 'tedarikciler' });
   }
 };
@@ -84,7 +85,7 @@ exports.getReports = async (req, res) => {
 
     res.render('reports', { user, reportData, currentPage: 'raporlar' });
   } catch (err) {
-    console.error('Raporlar yüklenemedi:', err.message);
+    console.error('[Supplier] Raporlar yüklenemedi:', err.message);
     const reportData = {
       toplamYillikMaliyet: 0,
       aktifTedarikciSayisi: 0,
@@ -97,48 +98,55 @@ exports.getReports = async (req, res) => {
 };
 
 exports.handleSupplierPost = async (req, res) => {
-  const unvan = req.body.unvan;
-  const kisaltma = req.body.kisaltma || (unvan ? unvan.substring(0, 2).toUpperCase() : 'TD');
-  const ilgili_kisi = req.body.ilgili_kisi || req.body.ilgiliKisi;
-  const telefon = req.body.telefon;
-  const eposta = req.body.eposta;
-  const notlar = req.body.notlar;
+  const unvan = sanitizeString(req.body.unvan, 150);
+  const kisaltma = sanitizeString(req.body.kisaltma || (unvan ? unvan.substring(0, 2).toUpperCase() : 'TD'), 10);
+  const ilgili_kisi = sanitizeString(req.body.ilgili_kisi || req.body.ilgiliKisi, 100);
+  const telefon = sanitizeString(req.body.telefon, 30);
+  const eposta = sanitizeString(req.body.eposta, 100);
+  const notlar = sanitizeString(req.body.notlar, 500);
 
   if (!unvan) {
-    console.error('❌ Tedarikçi unvanı boş olamaz');
+    console.error('[Supplier] Tedarikçi unvanı boş olamaz');
     return res.redirect('/tedarikciler');
   }
 
   try {
     const { error } = await supabase
       .from('suppliers')
-      .insert([{ unvan, kisaltma, ilgili_kisi, telefon, eposta, notlar }]);
+      .insert([{
+        unvan,
+        kisaltma,
+        ilgili_kisi: ilgili_kisi || null,
+        telefon: telefon || null,
+        eposta: isValidEmail(eposta) ? eposta : (eposta || null),
+        notlar: notlar || null
+      }]);
 
-    if (error) {
-      console.error('❌ Tedarikçi eklenemedi:', error.message);
-    } else {
-      console.log(`✅ Yeni tedarikçi eklendi: ${unvan}`);
-    }
+    if (error) throw error;
+    console.log(`[Supplier] Yeni tedarikçi eklendi: ${unvan}`);
   } catch (err) {
-    console.error('💥 Tedarikçi ekleme hatası:', err.message);
+    console.error('[Supplier] Tedarikçi ekleme hatası:', err.message);
   }
 
   res.redirect('/tedarikciler');
 };
 
 exports.deleteSupplier = async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = req.params.id;
+  if (!isPositiveInt(id)) {
+    return res.redirect('/tedarikciler');
+  }
 
   try {
     const { error } = await supabase
       .from('suppliers')
       .delete()
-      .eq('id', id);
+      .eq('id', parseInt(id));
 
     if (error) throw error;
-    console.log(`✅ Tedarikçi #${id} silindi`);
+    console.log(`[Supplier] Tedarikçi #${id} silindi`);
   } catch (err) {
-    console.error('💥 Tedarikçi silme hatası:', err.message);
+    console.error('[Supplier] Tedarikçi silme hatası:', err.message);
   }
 
   res.redirect('/tedarikciler');

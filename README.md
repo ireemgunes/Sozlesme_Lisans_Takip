@@ -1,344 +1,281 @@
 # 📋 Sözleşme & Lisans Takip Sistemi
 
-> Şirket içi sözleşme, lisans ve tedarikçi yönetimi için geliştirilmiş, Telegram bot entegrasyonlu dahili web yönetim paneli.
+[![Node.js](https://img.shields.io/badge/Node.js-v18+-68a063?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![Express.js](https://img.shields.io/badge/Express.js-v4-000000?style=flat-square&logo=express)](https://expressjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?style=flat-square&logo=postgresql)](https://supabase.com/)
+[![Security Hardened](https://img.shields.io/badge/Security-Helmet%20%7C%20RateLimit%20%7C%20RLS-4c1?style=flat-square&logo=shield)](https://github.com/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+> Kurumsal düzeyde sözleşme, yazılım lisansı, bakım anlaşması ve tedarikçi yönetimini merkezileştiren; Telegram bot entegrasyonlu, otomatik bildirimli ve kurumsal güvenlik standartlarında geliştirilmiş web yönetim paneli.
 
 ---
 
 ## 📌 İçindekiler
 
-- [Özellikler](#-özellikler)
+- [Öne Çıkan Özellikler](#-öne-çıkan-özellikler)
+- [Güvenlik Mimarisi](#-güvenlik-mimarisi-security-hardening)
 - [Teknoloji Yığını](#-teknoloji-yığını)
 - [Proje Mimarisi](#-proje-mimarisi)
-- [Veritabanı Şeması](#-veritabanı-şeması)
-- [Kullanıcı Rolleri ve Yetkiler](#-kullanıcı-rolleri-ve-yetkiler)
-- [Sayfalar & Rotalar](#-sayfalar--rotalar)
-- [Telegram Bot Komutları](#-telegram-bot-komutları)
-- [Otomatik Bildirim Sistemi](#-otomatik-bildirim-sistemi)
-- [Kurulum](#-kurulum)
-- [Ortam Değişkenleri](#-ortam-değişkenleri)
+- [Veritabanı Şeması & RLS](#-veritabanı-şeması--rls)
+- [Kullanıcı Rolleri ve Yetkilendirme (RBAC)](#-kullanıcı-rolleri-ve-yetkilendirme-rbac)
+- [Telegram Bot Entegrasyonu](#-telegram-bot-entegrasyonu)
+- [Otomatik Arka Plan Görevleri](#-otomatik-arka-plan-görevleri-cron)
+- [Kurulum & Hızlı Başlangıç](#-kurulum--hızlı-başlangıç)
+- [Ortam Değişkenleri (.env)](#-ortam-değişkenleri-env)
 - [Dizin Yapısı](#-dizin-yapısı)
+- [Sayfalar ve Rotalar](#-sayfalar-ve-rotalar)
+- [Lisans](#-lisans)
 
 ---
 
-## ✨ Özellikler
+## ✨ Öne Çıkan Özellikler
 
 | Özellik | Açıklama |
 |---|---|
-| 🗂 Sözleşme & Lisans Yönetimi | Kayıt oluşturma, düzenleme, silme ve yenileme |
-| 📅 Durum Takibi | Otomatik renk kodlu durum (Aktif / Yaklaşıyor / Süresi Dolmuş) |
-| 🏢 Tedarikçi Yönetimi | Tedarikçi firma bilgilerini kaydetme ve sözleşmelerle ilişkilendirme |
-| 👥 Kullanıcı Yönetimi | Rol tabanlı kullanıcı yönetimi (Yönetici / Operatör / Görüntüleyen) |
-| 📊 Raporlama | Sözleşme durumu, maliyet ve departman bazlı grafikler |
-| 🤖 Telegram Bot | Mobil üzerinden sorgulama, kayıt ekleme ve anlık bildirim alma |
-| ⏰ Zamanlanmış Bildirimler | Her sabah 08:00'de süresi 30 gün içinde dolacak kayıtlar için otomatik uyarı |
-| 🔒 Oturum Yönetimi | Express Session tabanlı güvenli kimlik doğrulama |
-| 📜 Yenileme Geçmişi | Her sözleşmenin önceki dönemlerini kayıt altına alma |
+| 🗂 **Sözleşme & Lisans Yönetimi** | Sözleşme oluşturma, düzenleme, yenileme, dinamik arama ve filtreleme. |
+| 📅 **Akıllı Durum Takibi** | Kalan güne göre otomatik renk kodlaması (*Aktif*, *30 Gün Kaldı*, *Süresi Doldu*). |
+| 🏢 **Tedarikçi Yönetimi** | Tedarikçi firma bilgilerini, iletişim detaylarını ve sözleşme ilişkilerini yönetme. |
+| 👥 **Rol Tabanlı Yönetim (RBAC)** | *Yönetici*, *Operatör* ve *Görüntüleyen* rolleri ile sunucu tarafında kilitlenmiş yetkilendirme. |
+| 📊 **İnteraktif Raporlama** | Kategori dağılımı, yıllık toplam bütçe analizi, en yüksek harcama yapılan tedarikçiler. |
+| 🤖 **Telegram Bot Entegrasyonu** | Mobil üzerinden sözleşme sorgulama (`/sorgula`), yeni kayıt ekleme (`/ekle`) ve eşleştirme (`/login`). |
+| ⏰ **Zamanlanmış Bildirimler** | Her gün 08:00'de yaklaşan sözleşmeler için otomatik Telegram ve sistem bildirimleri. |
+| 🚨 **Bütçe & Harcama Uyarıları** | Toplam harcama veya tekil sözleşme bedeli belirlenen eşiği aştığında otomatik alarm. |
+| 💾 **Otomatik Veritabanı Yedeği** | Her gece 02:00'de tüm tabloları JSON formatında otomatik yedekleyen ve eski yedekleri temizleyen sistem. |
+| 🌓 **Koyu / Açık Mod** | View Transitions API destekli, modern karanlık ve aydınlık tema desteği. |
+
+---
+
+## 🛡️ Güvenlik Mimarisi (Security Hardening)
+
+Uygulama, üretim ve açık kaynak ortamlarında en üst düzey güvenlik sağlayacak şekilde sertleştirilmiştir:
+
+1. **Row Level Security (RLS):** Supabase PostgreSQL üzerinde anonim dış erişimler tamamen reddedilir, tüm tablolar RLS politikaları ile korunur.
+2. **Kaba Kuvvet (Brute-Force) Koruması:** `express-rate-limit` ile `/giris` rotasına 15 dakikada maksimum 5 başarısız deneme sınırı getirilmiştir.
+3. **DDoS & DoS Önleme:** Genel uygulama için IP bazlı istek sınırlaması ve `50kb` JSON/URL-Encoded gövde boyutu limiti uygulanır.
+4. **Güvenlik Başlıkları (Helmet):** Content Security Policy (CSP), X-Frame-Options (`SAMEORIGIN`), X-Content-Type-Options (`nosniff`) ve Referrer-Policy aktiftir.
+5. **Güvenli Oturumlar (Session Security):** `httpOnly: true`, `sameSite: 'lax'`, `secure: isProd` çerez yapılandırması ve giriş anında *Session Fixation* önleme (`req.session.regenerate`).
+6. **Şifreleme & Maskeleme:** Tüm şifreler `bcryptjs` (salt 10) ile tek yönlü hashlenir. Morgan loglarında şifre, token ve kimlik bilgileri `***` ile filtrelenir.
+7. **Girdi Doğrulama & Sanitization:** [validator.js](utils/validator.js) ile XSS karakterleri temizlenir, tarih (`YYYY-MM-DD`) ve ID tipleri sunucuda doğrulanır.
+8. **Parametreli Sorgular & XSS Koruması:** Tüm veritabanı sorguları parametreli yürütülür; EJS şablonlarında dinamik veriler HTML-escape edilerek basılır.
 
 ---
 
 ## 🛠 Teknoloji Yığını
 
-| Katman | Teknoloji |
-|---|---|
-| **Çalışma Ortamı** | Node.js |
-| **Web Framework** | Express.js v4 |
-| **Şablon Motoru** | EJS (Embedded JavaScript) |
-| **Veritabanı** | PostgreSQL (Supabase üzerinde) |
-| **ORM / Client** | @supabase/supabase-js v2 |
-| **Kimlik Doğrulama** | express-session + bcryptjs |
-| **Bot Entegrasyonu** | node-telegram-bot-api |
-| **Zamanlayıcı** | node-cron |
-| **Loglama** | morgan |
-| **Geliştirme** | nodemon |
+| Katman | Teknoloji / Kütüphane | Kullanım Amacı |
+|---|---|---|
+| **Runtime** | Node.js (v18+) | Sunucu çalışma ortamı |
+| **Framework** | Express.js v4 | Web sunucusu ve REST API |
+| **Veritabanı** | PostgreSQL (Supabase) | İlişkisel veritabanı |
+| **Client / ORM** | @supabase/supabase-js v2 | Parametreli veritabanı iletişimi |
+| **Şablon Motoru** | EJS (Embedded JavaScript) | Sunucu taraflı render (SSR) |
+| **CSS & Stil** | Tailwind CSS + Material Symbols | Modern ve duyarlı kullanıcı arayüzü |
+| **Kimlik Doğrulama** | express-session + bcryptjs | Güvenli oturum ve şifre hashleme |
+| **Güvenlik** | Helmet + CORS + Express-Rate-Limit | Güvenlik başlıkları, hız limiti ve domain kilidi |
+| **Bot Entegrasyonu** | node-telegram-bot-api | Telegram yönetim ve bildirim botu |
+| **Zamanlayıcı** | node-cron | Otomatik bildirim ve gece yedekleme görevleri |
 
 ---
 
 ## 🏗 Proje Mimarisi
 
-Proje, **MVC (Model-View-Controller)** deseni üzerine kurulmuştur:
+Proje **MVC (Model-View-Controller)** mimari deseni üzerine kurulmuştur:
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    Kullanıcı / Tarayıcı                 │
-└──────────────────────────┬──────────────────────────────┘
-                           │ HTTP
-┌──────────────────────────▼──────────────────────────────┐
-│                   Express.js (app.js)                    │
-│   Session · Static Files · EJS View Engine · Morgan     │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│                    Routes (routes/)                      │
-│  auth · dashboard · contracts · suppliers · users ·     │
-│  reports                                                 │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│              Middlewares (middlewares/)                   │
-│    isAuthenticated (session) · authorizeRoles (rol)      │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│              Controllers (controllers/)                   │
-│  authController · contractController · dashboardCtrl ·  │
-│  supplierController · userController                     │
-└──────────────────────────┬──────────────────────────────┘
-                           │
-┌──────────────────────────▼──────────────────────────────┐
-│            Supabase PostgreSQL (db/supabase.js)          │
-│   users · contracts · suppliers · renewal_history ·     │
-│   notification_logs                                      │
-└─────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                   Kullanıcı / Web Tarayıcısı                 │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ HTTPS / HTTP
+┌──────────────────────────────▼──────────────────────────────┐
+│                    Express.js (app.js)                      │
+│   Helmet · CORS · RateLimit · Session · Morgan Logger       │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+┌──────────────────────────────▼──────────────────────────────┐
+│                      Routes (routes/)                       │
+│   auth · dashboard · contracts · suppliers · users · report │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+┌──────────────────────────────▼──────────────────────────────┐
+│                 Middlewares (middlewares/)                  │
+│    isAuthenticated · authorizeRoles · rateLimiter           │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+┌──────────────────────────────▼──────────────────────────────┐
+│                 Controllers (controllers/)                  │
+│   authCtrl · contractCtrl · supplierCtrl · userCtrl         │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+┌──────────────────────────────▼──────────────────────────────┐
+│             Supabase PostgreSQL (db/supabase.js)            │
+│   contracts · suppliers · users · renewal · notification    │
+│            [ Row Level Security (RLS) Aktif ]               │
+└─────────────────────────────────────────────────────────────┘
 
-     ┌─────────────┐       ┌───────────────────────────┐
-     │  bot.js     │◄─────►│  Telegram Bot API          │
-     │ (Polling)   │       │  /start /login /sorgula   │
-     └──────┬──────┘       │  /ekle /komutlar           │
-            │              └───────────────────────────┘
-     ┌──────▼──────┐
-     │ jobs/       │  ← Her gün 08:00 çalışır (node-cron)
-     │ notification│    30 gün içinde dolacak kayıtları
-     │ Job.js      │    Telegram'a bildirim gönderir
-     └─────────────┘
+      ┌─────────────┐       ┌───────────────────────────┐
+      │  bot.js     │◄─────►│    Telegram Bot API       │
+      │ (Polling/WH)│       │  /start /login /sorgula   │
+      └──────┬──────┘       │  /ekle /komutlar          │
+             │              └───────────────────────────┘
+      ┌──────▼──────────────────────────────────────────┐
+      │                   jobs/                         │
+      │ • notificationJob.js (Her gün 08:00 Bildirimler) │
+      │ • backupJob.js       (Her gece 02:00 Otomatik DB)│
+      └─────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🗄 Veritabanı Şeması
+## 🗄 Veritabanı Şeması & RLS
 
-Veritabanı Supabase üzerindeki PostgreSQL'de çalışmaktadır. Şemayı uygulamak için `db/schema.sql` dosyasını Supabase Studio → SQL Editor'da çalıştırın.
+Veritabanı şemasını oluşturmak için [db/schema.sql](db/schema.sql) dosyasını Supabase Studio → SQL Editor'da çalıştırmanız yeterlidir.
 
-### Tablolar
-
-#### `users` — Kullanıcılar
-| Kolon | Tür | Açıklama |
-|---|---|---|
-| `id` | SERIAL PK | Birincil anahtar |
-| `username` | TEXT UNIQUE | Kullanıcı adı |
-| `password_hash` | TEXT | bcryptjs ile hashlenmiş şifre |
-| `full_name` | TEXT | Ad soyad |
-| `role` | TEXT | `yonetici` / `operator` / `goruntuleyen` |
-| `telegram_chat_id` | TEXT | Telegram hesap eşleştirme ID'si |
-| `created_at` | TIMESTAMPTZ | Oluşturulma tarihi |
-
-#### `suppliers` — Tedarikçiler
-| Kolon | Tür | Açıklama |
-|---|---|---|
-| `id` | SERIAL PK | Birincil anahtar |
-| `unvan` | TEXT | Firma unvanı |
-| `kisaltma` | TEXT | Kısa isim |
-| `ilgili_kisi` | TEXT | İletişim kişisi |
-| `telefon` | TEXT | Telefon numarası |
-| `eposta` | TEXT | E-posta adresi |
-| `notlar` | TEXT | Serbest notlar |
-
-#### `contracts` — Sözleşmeler / Lisanslar
-| Kolon | Tür | Açıklama |
-|---|---|---|
-| `id` | SERIAL PK | Birincil anahtar |
-| `ad` | TEXT | Kayıt adı |
-| `kategori` | TEXT | Kategori (Yazılım, Donanım, vb.) |
-| `tur` | TEXT | Tür (Lisans, Bakım, SSL, vb.) |
-| `tedarikci_id` | INTEGER FK | `suppliers.id` referansı |
-| `baslangic_tarihi` | DATE | Başlangıç tarihi |
-| `bitis_tarihi` | DATE | Bitiş tarihi |
-| `ucret` | NUMERIC(15,2) | Sözleşme ücreti |
-| `sorumlu` | TEXT | Sorumlu kişi adı |
-| `departman` | TEXT | Departman |
-| `ikon` | TEXT | Material Icons ikon adı |
-
-#### `renewal_history` — Yenileme Geçmişi
-| Kolon | Tür | Açıklama |
-|---|---|---|
-| `id` | SERIAL PK | Birincil anahtar |
-| `contract_id` | INTEGER FK | İlgili sözleşme |
-| `eski_baslangic` | DATE | Önceki dönem başlangıcı |
-| `eski_bitis` | DATE | Önceki dönem bitişi |
-| `ucret` | NUMERIC(15,2) | O dönemdeki ücret |
-| `yenileme_tarihi` | DATE | Yenilemenin yapıldığı tarih |
-
-#### `notification_logs` — Bildirim Kayıtları
-| Kolon | Tür | Açıklama |
-|---|---|---|
-| `id` | SERIAL PK | Birincil anahtar |
-| `contract_id` | INTEGER FK | İlgili sözleşme |
-| `tarih` | DATE | Bildirim tarihi |
-| `alici` | TEXT | Alıcı e-posta adresi |
-| `durum` | TEXT | `Gönderildi` / `Planlandı` |
-
-> **Not:** Tüm tablolarda Row Level Security (RLS) aktiftir. Uygulama `service_role` key kullanarak RLS'i bypass eder.
+### Tablolar:
+- **`users`**: Kullanıcı hesapları, roller (`yonetici`, `operator`, `goruntuleyen`), şifre hash'leri ve Telegram chat ID'leri.
+- **`suppliers`**: Tedarikçi firmalar, yetkili kişiler ve iletişim bilgileri.
+- **`contracts`**: Sözleşmeler, lisanslar, kategoriler, başlangıç/bitiş tarihleri, ücret ve sorumlu departmanlar.
+- **`renewal_history`**: Sözleşmelerin geçmiş dönem yenileme kayıtları ve ücret değişimleri.
+- **`notification_logs`**: Gönderilen veya planlanan otomatik uyarı kayıtları.
 
 ---
 
-## 👥 Kullanıcı Rolleri ve Yetkiler
+## 👥 Kullanıcı Rolleri ve Yetkilendirme (RBAC)
 
-| İşlem | 🔴 Yönetici | 🟡 Operatör | 🔵 Görüntüleyen |
+| Yetki / İşlem | 👑 Yönetici (`yonetici`) | 🔧 Operatör (`operator`) | 👁️ Görüntüleyen (`goruntuleyen`) |
 |---|:---:|:---:|:---:|
-| Dashboard görüntüleme | ✅ | ✅ | ✅ |
-| Sözleşme listeleme | ✅ | ✅ | ✅ |
-| Sözleşme oluşturma | ✅ | ✅ | ❌ |
-| Sözleşme düzenleme | ✅ | ✅ | ❌ |
-| Sözleşme silme | ✅ | ✅ | ❌ |
-| Sözleşme yenileme | ✅ | ✅ | ❌ |
-| Tedarikçi yönetimi | ✅ | ✅ | ✅ |
-| Kullanıcı yönetimi | ✅ | ❌ | ❌ |
-| Raporlar | ✅ | ✅ | ✅ |
-| Telegram bot - kayıt ekleme | ✅ | ✅ | ❌ |
-| Telegram bot - sorgulama | ✅ | ✅ | ✅ |
+| Ana Pano & İstatistikler | ✅ | ✅ | ✅ |
+| Sözleşme Listeleme & Detay | ✅ | ✅ | ✅ |
+| Sözleşme Ekleme / Düzenleme | ✅ | ✅ | ❌ |
+| Sözleşme Yenileme & Silme | ✅ | ✅ | ❌ |
+| Tedarikçi Ekleme & Silme | ✅ | ✅ | ❌ |
+| Kullanıcı Ekleme / Silme / Rol | ✅ | ❌ | ❌ |
+| Raporlar & Grafikler | ✅ | ✅ | ✅ |
+| Telegram Bot Sorgulama | ✅ | ✅ | ✅ |
+| Telegram Bot Sözleşme Ekleme | ✅ | ✅ | ❌ |
 
 ---
 
-## 🛣 Sayfalar & Rotalar
+## 🤖 Telegram Bot Entegrasyonu
 
-| Rota | Sayfa | Controller | Açıklama |
-|---|---|---|---|
-| `GET /giris` | `login.ejs` | authController | Giriş ekranı |
-| `POST /giris` | — | authController | Oturum açma işlemi |
-| `GET /cikis` | — | authController | Oturumu sonlandırma |
-| `GET /` | `dashboard.ejs` | dashboardController | Ana panel, özet istatistikler |
-| `GET /kayitlar` | `contracts.ejs` | contractController | Sözleşme listesi + filtreleme |
-| `POST /kayitlar` | — | contractController | Yeni sözleşme oluşturma |
-| `GET /kayitlar/:id` | `contractDetail.ejs` | contractController | Sözleşme detay sayfası |
-| `POST /kayitlar/:id/guncelle` | — | contractController | Sözleşme güncelleme |
-| `POST /kayitlar/:id/yenile` | — | contractController | Sözleşme yenileme |
-| `POST /kayitlar/:id/sil` | — | contractController | Sözleşme silme |
-| `GET /tedarikciler` | `suppliers.ejs` | supplierController | Tedarikçi listesi |
-| `POST /tedarikciler` | — | supplierController | Tedarikçi ekleme |
-| `POST /tedarikciler/:id/sil` | — | supplierController | Tedarikçi silme |
-| `GET /kullanicilar` | `users.ejs` | userController | Kullanıcı listesi (Yönetici) |
-| `POST /kullanicilar` | — | userController | Yeni kullanıcı oluşturma |
-| `GET /raporlar` | `reports.ejs` | — | İstatistik ve grafik sayfası |
+Telegram botu, kullanıcıların paneldeki hesaplarıyla eşleşerek mobil üzerinden anlık yönetim ve sorgulama yapmasını sağlar.
 
----
-
-## 🤖 Telegram Bot Komutları
-
-Botun kullanılabilmesi için önce hesap eşleştirmesi (`/login`) yapılmalıdır.
-
-| Komut | Yetki | Açıklama |
-|---|---|---|
-| `/start` | Herkese açık | Karşılama mesajı ve kullanım talimatları |
-| `/komutlar` | Herkese açık | Kullanılabilir komutların listesi |
-| `/login <kullanici_adi> <sifre>` | Herkese açık | Telegram hesabını sisteme bağlar |
-| `/sorgula <kelime>` | Giriş yapılmış | İsme göre sözleşme arar (maks. 5 sonuç) |
-| `/ekle <Ad>, <Başlangıç>, <Bitiş>` | Yönetici / Operatör | Yeni sözleşme kaydı oluşturur |
-
-**Örnek kullanım:**
-```
-/login admin 1234
-/sorgula Microsoft
-/ekle Office 365 Lisansı, 2025-01-01, 2026-01-01
+### Kullanılabilir Komutlar:
+```text
+/start                          → Karşılama mesajı ve kullanım talimatları
+/login <kullanıcı_adı> <şifre>  → Telegram hesabını panele bağlar
+/sorgula <kelime>               → Sözleşmelerde akıllı arama yapar
+/ekle <Ad>, <Başlangıç>, <Bitiş>→ Yeni sözleşme kaydı oluşturur (Yönetici/Operatör)
 ```
 
-> **Not:** `/ekle` komutunda tarihler `YYYY-MM-DD` formatında olmalıdır.
-
----
-
-## ⏰ Otomatik Bildirim Sistemi
-
-`jobs/notificationJob.js` dosyasındaki cron görevi uygulama başladığında aktive olur ve **her gün saat 08:00**'de çalışır.
-
-**Ne yapar?**
-1. Bitiş tarihi bugün ile 30 gün sonrası arasında kalan tüm sözleşmeleri sorgular.
-2. Her sözleşme için `notification_logs` tablosuna kayıt oluşturur.
-3. Yönetici ve Operatör rolündeki, Telegram hesabı eşleştirilmiş tüm kullanıcılara otomatik mesaj gönderir.
-
-```
-Cron Expression: 0 8 * * *  →  Her gün saat 08:00
+**Örnek Kullanım:**
+```text
+/login admin admin123
+/sorgula Google Workspace
+/ekle Yeni SSL Sertifikası, 2026-01-01, 2027-01-01
 ```
 
 ---
 
-## 🚀 Kurulum
+## ⏰ Otomatik Arka Plan Görevleri (Cron)
+
+- **Günlük Sözleşme Kontrolü (`jobs/notificationJob.js`):**
+  - Her sabah **08:00**'de çalışır.
+  - Bitişine 30 gün veya daha az kalan sözleşmeleri tespit eder.
+  - Telegram botu üzerinden yöneticilere ve operatörlere anlık bildirim iletir.
+  - Toplam bütçe veya tekil harcama eşiği aşıldığında bütçe alarmı üretir.
+- **Otomatik Yedekleme (`jobs/backupJob.js`):**
+  - Her gece **02:00**'de çalışır.
+  - Tüm tabloları `backups/backup-[timestamp].json` formatında yedekler.
+  - 30 günden eski yedek dosyalarını disk tasarrufu için otomatik temizler.
+
+---
+
+## 🚀 Kurulum & Hızlı Başlangıç
 
 ### Gereksinimler
+- **Node.js:** v18.0.0 veya üzeri
+- **NPM:** v9.0.0 veya üzeri
+- **Supabase Hesabı:** (Ücretsiz paket yeterlidir)
+- **Telegram Bot Token:** (@BotFather üzerinden alınabilir - opsiyonel)
 
-- Node.js v18 veya üzeri
-- Supabase projesi (ücretsiz tier yeterlidir)
-- Telegram Bot Token (opsiyonel)
+### Adım Adım Kurulum
 
-### Adımlar
-
-**1. Depoyu klonlayın:**
+**1. Depoyu Klonlayın:**
 ```bash
 git clone https://github.com/Arda2332/Sozlesme_lisans_takip.git
 cd Sozlesme_lisans_takip
 ```
 
-**2. Bağımlılıkları yükleyin:**
+**2. Bağımlılıkları Yükleyin:**
 ```bash
 npm install
 ```
 
-**3. Ortam değişkenlerini ayarlayın:**
+**3. Ortam Değişkenlerini Tanımlayın:**
 ```bash
 cp .env.example .env
-# .env dosyasını düzenleyerek kendi değerlerinizi girin
 ```
+`.env` dosyasını açarak Supabase bağlantı anahtarlarınızı ve oturum şifrenizi girin.
 
-**4. Veritabanı şemasını oluşturun:**
+**4. Veritabanını Kurun:**
+Supabase Studio paneline gidin, **SQL Editor** sekmesini açın ve `db/schema.sql` dosyasının içeriğini yapıştırıp çalıştırın.
 
-Supabase Studio → SQL Editor'a gidin ve `db/schema.sql` dosyasının içeriğini yapıştırıp çalıştırın.
-
-**5. (Opsiyonel) Örnek veri yükleyin:**
+**5. (Opsiyonel) Örnek Verileri Yükleyin:**
 ```bash
 node db/seed.js
 ```
+*Bu komut test amaçlı 3 farklı rolde kullanıcı, 10 tedarikçi ve örnek sözleşmeler yükler.*
 
-**6. Uygulamayı başlatın:**
+**6. Uygulamayı Başlatın:**
 ```bash
-# Geliştirme modu (nodemon ile otomatik yeniden başlatma)
+# Geliştirme Modu (Hot-Reload ile)
 npm run dev
 
-# Üretim modu
+# Üretim Modu
 npm start
 ```
 
-Uygulama varsayılan olarak `http://localhost:3000` adresinde çalışır.
+Uygulamanız varsayılan olarak **`http://localhost:3000`** adresinde çalışmaya başlayacaktır.
 
 ---
 
-## ⚙️ Ortam Değişkenleri
+## ⚙️ Ortam Değişkenleri (.env)
 
-`.env.example` dosyasını kopyalayarak `.env` oluşturun ve aşağıdaki değerleri doldurun:
-
-```env
-# Uygulama
-PORT=3000
-SESSION_SECRET=cok-gizli-bir-anahtar-buraya
-NODE_ENV=development
-
-# Supabase PostgreSQL
-SUPABASE_URL=https://PROJE_REF.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGci...   # Settings → API → service_role (secret)
-SUPABASE_ANON_KEY=sb_publishable_...    # Settings → API → anon (public)
-
-# Telegram Bot (opsiyonel)
-TELEGRAM_BOT_TOKEN=senin_bot_tokenin
-```
-
-> **Güvenlik Uyarısı:** `.env` dosyasını asla Git'e commit etmeyin. `.gitignore` dosyasına eklendiğinden emin olun.
+| Değişken | Açıklama | Örnek Değer |
+|---|---|---|
+| `PORT` | Web sunucu portu | `3000` |
+| `NODE_ENV` | Çalışma ortamı | `development` / `production` |
+| `APP_URL` | Uygulama ana URL adresi (CORS için) | `http://localhost:3000` |
+| `SESSION_SECRET` | Express session imzalama anahtarı | `rastgele-guclu-anahtar` |
+| `SUPABASE_URL` | Supabase proje URL adresi | `https://xxxx.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role gizli anahtarı | `eyJhbGci...` |
+| `SUPABASE_ANON_KEY` | Supabase Anonim genel anahtarı | `sb_publishable_...` |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot tokenı | `123456:ABC-DEF...` |
+| `BUDGET_THRESHOLD_TOTAL` | Yıllık toplam harcama uyarı limiti (TL) | `250000` |
+| `BUDGET_THRESHOLD_SINGLE` | Tekil sözleşme yüksek harcama limiti (TL) | `50000` |
 
 ---
 
 ## 📁 Dizin Yapısı
 
 ```
-sozlesme-lisans-takip/
+Sozlesme_lisans_takip/
 │
-├── app.js                    # Express uygulaması giriş noktası
-├── bot.js                    # Telegram bot mantığı ve komut tanımları
-├── package.json
+├── app.js                    # Express uygulama yapılandırması & middleware'ler
+├── bot.js                    # Telegram bot mantığı ve komut yöneticisi
+├── package.json              # Bağımlılıklar ve npm scriptleri
+├── .env.example              # Ortam değişkenleri şablonu
+├── .gitignore                # Git yoksayma listesi
 │
-├── controllers/              # İş mantığı (MVC - Controller katmanı)
-│   ├── authController.js     # Giriş / çıkış işlemleri
-│   ├── contractController.js # Sözleşme CRUD + yenileme
-│   ├── dashboardController.js# Ana panel istatistikleri
-│   ├── supplierController.js # Tedarikçi CRUD
-│   └── userController.js     # Kullanıcı yönetimi
+├── controllers/              # MVC Controller Katmanı
+│   ├── authController.js     # Giriş / çıkış ve oturum yönetimi
+│   ├── contractController.js # Sözleşme CRUD & yenileme
+│   ├── dashboardController.js# Ana panel özet istatistikleri
+│   ├── supplierController.js # Tedarikçi yönetimi & raporlama
+│   └── userController.js     # Kullanıcı CRUD ve RBAC
 │
-├── routes/                   # URL yönlendirme tanımları
-│   ├── index.js              # Ana router (middleware uygulaması)
+├── routes/                   # Rota Tanımları
+│   ├── index.js              # Ana yönlendirici
 │   ├── authRoutes.js         # /giris, /cikis
 │   ├── contractRoutes.js     # /kayitlar/**
 │   ├── dashboardRoutes.js    # /
@@ -346,58 +283,67 @@ sozlesme-lisans-takip/
 │   ├── userRoutes.js         # /kullanicilar/**
 │   └── reportRoutes.js       # /raporlar
 │
-├── views/                    # EJS şablonları (MVC - View katmanı)
-│   ├── login.ejs             # Giriş sayfası
-│   ├── dashboard.ejs         # Ana panel
-│   ├── contracts.ejs         # Sözleşme listesi
-│   ├── contractDetail.ejs    # Sözleşme detay + yenileme
-│   ├── suppliers.ejs         # Tedarikçi listesi
-│   ├── users.ejs             # Kullanıcı yönetimi
-│   ├── reports.ejs           # Raporlar ve grafikler
-│   └── partials/             # Yeniden kullanılabilir parçalar
-│       ├── head.ejs          # HTML head, CSS, Material Icons
-│       ├── sidebar.ejs       # Sol navigasyon menüsü
-│       ├── topbar.ejs        # Üst bar (kullanıcı bilgisi)
-│       ├── footer.ejs        # Sayfa altı
-│       ├── newRecordModal.ejs # Yeni kayıt modalı
-│       └── editRecordModal.ejs# Düzenleme modalı
+├── views/                    # EJS Görünüm Şablonları
+│   ├── login.ejs             # Giriş ekranı
+│   ├── dashboard.ejs         # Ana gösterge paneli
+│   ├── contracts.ejs         # Sözleşme ve lisans listesi
+│   ├── contractDetail.ejs    # Detay ve yenileme geçmişi
+│   ├── suppliers.ejs         # Tedarikçi rehberi
+│   ├── users.ejs             # Kullanıcı ve yetki paneli
+│   ├── reports.ejs           # Grafikler ve bütçe raporları
+│   └── partials/             # Ortak bileşenler (head, sidebar, topbar, modals)
 │
-├── middlewares/              # Express middleware'leri
+├── middlewares/              # Express Güvenlik Middleware'leri
 │   ├── authMiddleware.js     # isAuthenticated, isAdmin kontrolleri
-│   └── roleMiddleware.js     # authorizeRoles() - rol tabanlı erişim
+│   ├── roleMiddleware.js     # authorizeRoles RBAC kontrolü
+│   └── rateLimiter.js        # Brute-force ve DoS hız sınırlandırması
 │
-├── db/                       # Veritabanı katmanı
-│   ├── supabase.js           # Supabase client başlatma
-│   ├── schema.sql            # Tablo oluşturma SQL scripti
-│   └── seed.js               # Örnek veri yükleme scripti
+├── db/                       # Veritabanı Katmanı
+│   ├── supabase.js           # Supabase client bağlantısı
+│   ├── schema.sql            # PostgreSQL tabloları ve RLS politikaları
+│   └── seed.js               # Test verisi yükleme aracı
 │
-├── jobs/                     # Arka plan görevleri
-│   └── notificationJob.js    # Günlük 08:00 cron bildirimleri
+├── jobs/                     # Arka Plan Zamanlanmış Görevler (node-cron)
+│   ├── notificationJob.js    # Günlük sözleşme ve bütçe kontrolleri (08:00)
+│   └── backupJob.js          # Gece otomatik veritabanı yedeği (02:00)
 │
-├── utils/                    # Yardımcı fonksiyonlar
-│   ├── dateHelpers.js        # Türkçe tarih formatlama
-│   └── statusColor.js        # Durum renk/ikon belirleme (Aktif/Yaklaşıyor/Süresi Dolmuş)
+├── utils/                    # Yardımcı Modüller
+│   ├── validator.js          # Sunucu taraflı girdi doğrulama & temizleme
+│   ├── backup.js             # Veritabanı JSON dışa aktarma & temizlik
+│   ├── dateHelpers.js        # Türkçe tarih formatlayıcı
+│   └── statusColor.js        # Dinamik durum ve renk hesaplayıcı
 │
-├── public/                   # Statik dosyalar (CSS, JS, görseller)
-├── resimler/                 # Proje görselleri
-│
-├── .env                      # Ortam değişkenleri (Git'e eklenmez)
-├── .env.example              # Ortam değişkeni şablonu
-└── .gitignore
+├── public/                   # Statik Dosyalar (CSS, Vektörel Logo)
+└── backups/                  # Otomatik veritabanı yedek dizini (.gitignore'da)
 ```
 
 ---
 
-## 🔐 Güvenlik Notları
+## 🛣 Sayfalar ve Rotalar
 
-- Şifreler veritabanında **bcryptjs** ile hashlenerek saklanır; düz metin şifre hiçbir zaman depolanmaz.
-- Oturumlar **express-session** ile yönetilir; cookie süresi 24 saat olarak ayarlanmıştır.
-- Supabase tarafında **Row Level Security (RLS)** aktiftir; uygulama `service_role` anahtarıyla çalışır.
-- Telegram bot komutlarında kimlik doğrulama zorunludur; her korumalı komut önce `telegram_chat_id` eşleştirmesini kontrol eder.
-- Rol tabanlı yetkilendirme hem web arayüzünde hem de bot komutlarında uygulanmaktadır.
+| Rota | Metot | Erişim Rolü | Açıklama |
+|---|:---:|:---:|---|
+| `/giris` | `GET` | Herkes | Giriş sayfası |
+| `/giris` | `POST` | Herkes (Rate Limited) | Kullanıcı kimlik doğrulama |
+| `/cikis` | `GET` | Oturum Açmış | Güvenli çıkış yapma ve çerez temizleme |
+| `/` | `GET` | Oturum Açmış | Ana Pano ve durum kartları |
+| `/kayitlar` | `GET` | Oturum Açmış | Sözleşme/lisans listesi ve arama |
+| `/kayitlar` | `POST` | Yönetici / Operatör | Yeni sözleşme kaydı ekleme |
+| `/kayitlar/:id` | `GET` | Oturum Açmış | Sözleşme detay, yenileme ve log geçmişi |
+| `/kayitlar/:id/edit` | `POST` | Yönetici / Operatör | Sözleşme bilgilerini güncelleme |
+| `/kayitlar/:id/renew`| `POST` | Yönetici / Operatör | Sözleşme periyodunu yenileme |
+| `/kayitlar/:id/delete`| `POST`| Yönetici / Operatör | Sözleşmeyi silme |
+| `/tedarikciler` | `GET` | Oturum Açmış | Tedarikçi listesi |
+| `/tedarikciler` | `POST` | Yönetici / Operatör | Yeni tedarikçi kaydetme |
+| `/tedarikciler/:id/delete`| `POST`| Yönetici / Operatör | Tedarikçiyi silme |
+| `/kullanicilar` | `GET` | Yalnızca Yönetici | Kullanıcı listesi ve rol yönetimi |
+| `/kullanicilar/ekle` | `POST` | Yalnızca Yönetici | Yeni kullanıcı oluşturma |
+| `/kullanicilar/genel-guncelle/:id` | `POST` | Yalnızca Yönetici | Kullanıcı bilgilerini ve rolünü güncelleme |
+| `/kullanicilar/sil/:id` | `POST` | Yalnızca Yönetici | Kullanıcı hesabını silme (Kendini silme korumalı) |
+| `/raporlar` | `GET` | Oturum Açmış | Maliyet, kategori ve tedarikçi raporları |
 
 ---
 
 ## 📝 Lisans
 
-Bu proje dahili kullanım amacıyla geliştirilmiştir.
+Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır. Dilediğiniz gibi kullanabilir ve geliştirebilirsiniz.
